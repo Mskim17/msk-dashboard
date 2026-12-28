@@ -1,10 +1,12 @@
-// 로그인 쿠키: "만료시각(ms).HMAC".
+// 로그인 쿠키: "처음 로그인한 시각(ms).만료시각(ms).HMAC".
+// 연장해도 처음 로그인 시각은 그대로 두어, 180일이 지나면 연장과 상관없이 다시 로그인해야 한다.
 // 서명 키는 SESSION_SECRET과 DASHBOARD_PASSWORD를 함께 쓴다: 비밀번호를 바꾸면 기존 로그인이 모두 풀린다.
 // 둘 중 하나라도 없으면 아무도 로그인할 수 없다.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "msk_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30일(초)
+export const SESSION_ABSOLUTE_MAX = 60 * 60 * 24 * 180; // 처음 로그인부터 180일(초)이면 끝
 export const SESSION_RENEW_AFTER = 60 * 60 * 24 * 1; // 하루 넘게 지난 쿠키는 쓸 때마다 새로 발급(쓰면 계속 유지)
 export const MIN_PASSWORD_LENGTH = 12; // 대입 횟수 제한 저장소가 없으니 비밀번호 길이로 막는다
 
@@ -36,26 +38,35 @@ export function loginConfigured(keys: SessionKeys) {
   return usable(keys) !== null;
 }
 
-export function createSession(keys: SessionKeys, now = Date.now()) {
+export interface Session {
+  issuedAt: number;
+  expires: number;
+}
+
+/** issuedAt을 주면 연장(처음 로그인 시각 유지), 안 주면 새 로그인 */
+export function createSession(keys: SessionKeys, now = Date.now(), issuedAt = now) {
   const key = usable(keys);
   if (!key) throw new Error("로그인 설정이 없습니다");
-  const expires = String(now + SESSION_MAX_AGE * 1000);
-  return `${expires}.${sign(expires, key)}`;
+  const expires = Math.min(now + SESSION_MAX_AGE * 1000, issuedAt + SESSION_ABSOLUTE_MAX * 1000);
+  const payload = `${issuedAt}.${expires}`;
+  return `${payload}.${sign(payload, key)}`;
 }
 
-/** 유효하면 만료시각(ms), 아니면 null */
-export function verifySession(token: string | undefined, keys: SessionKeys, now = Date.now()): number | null {
+export function verifySession(token: string | undefined, keys: SessionKeys, now = Date.now()): Session | null {
   const key = usable(keys);
   if (!token || !key) return null;
-  const [expires, mac] = token.split(".");
-  if (!expires || !mac || !/^\d+$/.test(expires)) return null;
-  const exp = Number(expires);
-  if (exp < now || !safeEqual(mac, sign(expires, key))) return null;
-  return exp;
+  const parts = token.split(".");
+  if (parts.length !== 3 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null;
+  const [iat, exp, mac] = parts;
+  if (!safeEqual(mac, sign(`${iat}.${exp}`, key))) return null;
+  const session = { issuedAt: Number(iat), expires: Number(exp) };
+  if (session.expires < now || now - session.issuedAt > SESSION_ABSOLUTE_MAX * 1000) return null;
+  return session;
 }
 
-export function shouldRenew(expires: number, now = Date.now()) {
-  return expires - now < (SESSION_MAX_AGE - SESSION_RENEW_AFTER) * 1000;
+export function shouldRenew({ issuedAt, expires }: Session, now = Date.now()) {
+  const cap = issuedAt + SESSION_ABSOLUTE_MAX * 1000;
+  return expires < cap && expires - now < (SESSION_MAX_AGE - SESSION_RENEW_AFTER) * 1000;
 }
 
 export const cookieOptions = {

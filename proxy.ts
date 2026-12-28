@@ -1,10 +1,10 @@
-// 로그인하지 않으면 화면은 /login으로, API는 401로 막는다. 쓰고 있는 로그인은 하루마다 30일로 늘린다.
+// 로그인하지 않으면 화면은 /login으로, API는 401로 막는다. 쓰고 있는 로그인은 하루마다 30일로 늘리되, 처음 로그인부터 180일이면 끝난다.
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, cookieOptions, createSession, sessionKeys, shouldRenew, verifySession } from "@/lib/session";
 
 export function proxy(request: NextRequest) {
   const keys = sessionKeys();
-  const expires = verifySession(request.cookies.get(SESSION_COOKIE)?.value, keys);
+  const session = verifySession(request.cookies.get(SESSION_COOKIE)?.value, keys);
   const isApi = request.nextUrl.pathname.startsWith("/api/");
 
   // 다른 사이트에서 보낸 제어 요청 차단(쿠키가 SameSite=Lax라 한 번 더 막는 것)
@@ -14,9 +14,11 @@ export function proxy(request: NextRequest) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
   }
-  if (expires !== null) {
+  if (session) {
     const res = NextResponse.next();
-    if (shouldRenew(expires)) res.cookies.set(SESSION_COOKIE, createSession(keys), cookieOptions);
+    if (shouldRenew(session)) {
+      res.cookies.set(SESSION_COOKIE, createSession(keys, Date.now(), session.issuedAt), cookieOptions);
+    }
     return res;
   }
   if (isApi) return NextResponse.json({ error: "로그인이 필요합니다" }, { status: 401 });
