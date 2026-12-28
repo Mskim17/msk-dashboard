@@ -1,9 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { SensorCard } from "@/components/SensorCard";
 import { WeatherCard } from "@/components/WeatherCard";
 import { AirCard } from "@/components/AirCard";
-import { ApplianceCard } from "@/components/ApplianceCard"; // 추가 import
+import { ApplianceCard } from "@/components/ApplianceCard";
+import { DeviceCard } from "@/components/DeviceCard";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
@@ -21,7 +24,7 @@ interface SensorData {
   updatedAt: string | null;
 }
 
-const API_URL = "/api/proxy/dashboard";
+const API_URL = "/api/house/dashboard";
 
 export default function Home() {
   const [data, setData] = useState<SensorData>({
@@ -31,10 +34,18 @@ export default function Home() {
     updatedAt: null,
   });
   const [connected, setConnected] = useState(false);
-  
+  const router = useRouter();
+  const toLogin = useCallback(() => router.replace("/login"), [router]);
+
+  const logout = async () => {
+    await fetch("/api/login", { method: "DELETE" });
+    toLogin();
+  };
+
   const fetchData = async () => {
     try {
       const res = await fetch(API_URL, { cache: "no-store" });
+      if (res.status === 401) return toLogin();
       if (!res.ok) throw new Error("API 오류");
       const json = await res.json();
       setData(json);
@@ -104,14 +115,20 @@ export default function Home() {
             {data.updatedAt ? `마지막 갱신: ${data.updatedAt}` : "데이터 로딩 중..."}
           </p>
         </div>
-        <Badge variant={connected ? "default" : "destructive"}>
-          {connected ? "● 연결됨" : "○ 연결 끊김"}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant={connected ? "default" : "destructive"}>
+            {connected ? "● 연결됨" : "○ 연결 끊김"}
+          </Badge>
+          <Button size="sm" variant="ghost" onClick={logout}>
+            로그아웃
+          </Button>
+        </div>
       </div>
 
       <Separator className="mb-6" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <DeviceCard onUnauthorized={toLogin} />
         <SensorCard
           title="실내 온습도"
           temperature={data.indoor.temperature}

@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MSK House Dashboard
 
-## Getting Started
+집 라즈베리파이([mskhouse-server](https://github.com/Mskim17/mskhouse-server), 비공개)의 온습도 · 날씨 · 미세먼지를 보고 이케아 전등 · 콘센트를 켜고 끄는 대시보드. Vercel에 배포한다.
 
-First, run the development server:
+## 구조
+
+- 브라우저 → Vercel(`/api/house/*`) → 라즈베리파이(`MSKHOUSE_URL`, Tailscale Funnel HTTPS).
+- 라즈베리파이 API 토큰(`MSKHOUSE_TOKEN`)은 Vercel 서버에서만 붙인다. 브라우저로 가지 않는다.
+- 비밀번호로 로그인하면 180일짜리 쿠키(httpOnly, 서명)를 준다. 로그인하지 않으면 화면은 `/login`으로, API는 401.
+- 로그인 검사는 `proxy.ts`(Next 16에서 middleware의 새 이름).
+
+## 환경 변수(Vercel → Settings → Environment Variables, 로컬은 `.env.local`)
+
+| 이름 | 내용 |
+| --- | --- |
+| `MSKHOUSE_URL` | 라즈베리파이 주소, 예: `https://mskhouse.<tailnet>.ts.net` |
+| `MSKHOUSE_TOKEN` | 라즈베리파이 `.env`의 `API_TOKEN`과 같은 값 |
+| `DASHBOARD_PASSWORD` | 로그인 비밀번호 |
+| `SESSION_SECRET` | 쿠키 서명 키, `openssl rand -hex 32`. 바꾸면 모두 로그아웃된다 |
+| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오맵 키(기존) |
+
+## 개발
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
