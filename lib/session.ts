@@ -16,7 +16,8 @@ export interface SessionKeys {
 }
 
 export function sessionKeys(): SessionKeys {
-  return { secret: process.env.SESSION_SECRET, password: process.env.DASHBOARD_PASSWORD };
+  // 대시보드에 붙여 넣다 따라 들어간 줄바꿈 · 공백은 버린다
+  return { secret: process.env.SESSION_SECRET?.trim(), password: process.env.DASHBOARD_PASSWORD?.trim() };
 }
 
 function usable({ secret, password }: SessionKeys): string | null {

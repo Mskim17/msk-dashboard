@@ -2,8 +2,8 @@
 import "server-only";
 
 export async function house(path: string, init?: RequestInit) {
-  const base = process.env.MSKHOUSE_URL;
-  const token = process.env.MSKHOUSE_TOKEN;
+  const base = process.env.MSKHOUSE_URL?.trim();
+  const token = process.env.MSKHOUSE_TOKEN?.trim();
   if (!base || !token) {
     return Response.json({ error: "서버에 MSKHOUSE_URL · MSKHOUSE_TOKEN이 없습니다" }, { status: 500 });
   }
