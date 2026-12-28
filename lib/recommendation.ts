@@ -14,8 +14,9 @@ export function getApplianceRecommendation(
     return { action: "데이터 없음", reason: "온습도 데이터를 불러오는 중입니다.", badgeVariant: "outline" };
   }
 
-  const temp = parseFloat(indoorTempStr);
-  const hum = parseFloat(indoorHumStr);
+  // 문구에 23.02 같은 값이 그대로 나오지 않게 온도는 소수 한 자리, 습도는 정수로
+  const temp = Math.round(parseFloat(indoorTempStr) * 10) / 10;
+  const hum = Math.round(parseFloat(indoorHumStr));
 
   if (isNaN(temp) || isNaN(hum)) {
     return { action: "데이터 오류", reason: "유효하지 않은 온습도 값입니다.", badgeVariant: "outline" };
@@ -63,4 +64,74 @@ export function getApplianceRecommendation(
     discomfortIndex: roundedDI,
     badgeVariant: "default",
   };
+}
+// 환기 안내(기존 공기질 카드에서 옮김)
+export interface VentilationResult {
+  label: string;
+  reason: string;
+}
+
+export function getVentilation(
+  pm25Str: string | null,
+  indoorTempStr: string | null,
+  indoorHumStr: string | null,
+  outdoorTempStr: string | null,
+  outdoorHumStr: string | null,
+): VentilationResult {
+  const num = (v: string | null) => (v ? parseFloat(v) : null);
+  const pm25 = num(pm25Str);
+  const inHum = num(indoorHumStr);
+  const outHum = num(outdoorHumStr);
+  const inTemp = num(indoorTempStr);
+  const outTemp = num(outdoorTempStr);
+
+  if (pm25 !== null && pm25 > 35) return { label: "환기 자제", reason: `초미세먼지(${pm25}µg/m³) 농도가 높습니다.` };
+  if (outHum !== null && inHum !== null && outHum > inHum && outHum >= 75) {
+    return { label: "환기 자제", reason: `바깥 습도(${outHum}%)가 실내(${inHum}%)보다 높아 꿉꿉해집니다.` };
+  }
+  if (inTemp !== null && outTemp !== null && inTemp >= 26 && outTemp < inTemp - 2) {
+    return { label: "맞바람 환기", reason: `바깥(${outTemp}°C)이 실내(${inTemp}°C)보다 시원합니다. 창문을 열어 열기를 빼세요.` };
+  }
+  return { label: "환기 가능", reason: "바깥 공기 상태가 괜찮습니다." };
+}
+
+export const AQI_KOREAN: Record<string, string> = {
+  Good: "좋음",
+  Fair: "보통",
+  Moderate: "보통",
+  Poor: "나쁨",
+  "Very Poor": "매우 나쁨",
+};
+
+export const WEATHER_KOREAN: Record<string, string> = {
+  Clear: "맑음",
+  Clouds: "흐림",
+  Rain: "비",
+  Snow: "눈",
+  Drizzle: "이슬비",
+  Thunderstorm: "뇌우",
+  Mist: "안개",
+  Fog: "안개",
+  Haze: "연무",
+};
+
+/** "16.00 ℃" → "16.0°" */
+export function degrees(v: string | null) {
+  const n = v ? parseFloat(v) : NaN;
+  return Number.isNaN(n) ? "--" : `${n.toFixed(1).replace("-", "−")}°`;
+}
+
+/** "54.00 %" → "54%" */
+export function percent(v: string | null) {
+  const n = v ? parseFloat(v) : NaN;
+  return Number.isNaN(n) ? "--" : `${Math.round(n)}%`;
+}
+
+/** 켜진 지 얼마나 됐는지: "35분째", "1시간 20분째" */
+export function onFor(onSince: number | null, now: number) {
+  if (!onSince) return null;
+  const min = Math.max(0, Math.floor((now - onSince) / 60_000));
+  if (min < 1) return "방금 켜짐";
+  const h = Math.floor(min / 60);
+  return h ? `${h}시간 ${min % 60}분째` : `${min}분째`;
 }
