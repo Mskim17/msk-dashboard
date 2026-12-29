@@ -20,10 +20,14 @@ const today = () =>
   new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
 
 export function Desktop({ house }: { house: House }) {
-  const { sensors, online, devices, gateway, busy, error, operate, operateMany, logout } = house;
+  const { sensors, online, devices, gateway, busy, error, operate, operateMany, appliances, act, logout } = house;
   const now = useNow();
   const list = sortDevices(devices ?? []);
   const onDevices = list.filter((d) => d.on);
+  const projectorOn = appliances?.projector?.on === true;
+  /** 켜진 전등 · 콘센트와 빔프로젝터를 함께 끈다 */
+  const turnAllOff = () =>
+    Promise.all([operateMany(onDevices, { on: false }), projectorOn ? act("projector", { action: "off" }) : null]);
   const rec = getApplianceRecommendation(sensors.indoor.temperature, sensors.indoor.humidity, sensors.outdoor.humidity);
   const vent = getVentilation(
     sensors.air.pm25,
@@ -74,9 +78,10 @@ export function Desktop({ house }: { house: House }) {
             <h2 className="text-lg font-semibold">전등 · 콘센트</h2>
             <div className="flex items-center gap-4 text-sm text-[#5F5A52]">
               <span>{devices ? `${list.length}개 중 ${onDevices.length}개 켜짐` : "불러오는 중"}</span>
-              {onDevices.length > 0 && (
+              {(onDevices.length > 0 || projectorOn) && (
                 <button
-                  onClick={() => operateMany(onDevices, { on: false })}
+                  onClick={turnAllOff}
+                  title="켜진 전등 · 콘센트와 빔프로젝터를 끕니다"
                   className="h-9 rounded-lg px-3 text-[#3A3630] underline-offset-4 hover:underline"
                 >
                   모두 끄기
