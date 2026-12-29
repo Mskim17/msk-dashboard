@@ -1,10 +1,11 @@
 "use client";
-// 휴대폰 화면(3안 · 리모컨): 요약 → 추천 → 기기 스위치 → 외출 · 귀가
+// 휴대폰 화면(3안 · 리모컨): 요약 → 추천 → 기기 스위치 → 가전 → 외출 · 귀가
 import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
+import { ApplianceCards } from "./Appliances";
 
 /** 귀가 버튼이 켜는 기기(이름) */
 const HOME_SCENE = ["독서등"];
@@ -92,6 +93,9 @@ export function Mobile({ house }: { house: House }) {
           />
         ))}
       </div>
+
+      <h2 className="mt-1 text-[15px] font-bold">가전</h2>
+      <ApplianceCards house={house} theme="mobile" className="flex flex-col gap-2.5" />
       {error && <p className="text-sm text-[#B5402A]">{error}</p>}
 
       <div className="fixed inset-x-0 bottom-0 grid grid-cols-2 gap-2.5 bg-[#EEF1F5]/95 px-5 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] backdrop-blur">

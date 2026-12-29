@@ -1,5 +1,5 @@
 "use client";
-// PC 화면(1안 · 제어 먼저): 큰 기기 타일 → 실내 · 바깥 · 공기 → 지도
+// PC 화면(1안 · 제어 먼저): 큰 기기 타일 → 가전 → 실내 · 바깥 · 공기 → 지도
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { KakaoMap } from "./KakaoMap";
+import { ApplianceCards } from "./Appliances";
 
 const today = () =>
   new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
@@ -95,6 +96,11 @@ export function Desktop({ house }: { house: House }) {
             ))}
           </div>
           {error && <p className="text-sm text-[#B5402A]">{error}</p>}
+        </section>
+
+        <section className="flex flex-col gap-3.5">
+          <h2 className="text-lg font-semibold">가전</h2>
+          <ApplianceCards house={house} theme="desktop" className="grid grid-cols-2 items-start gap-4 lg:grid-cols-4" />
         </section>
 
         <section className="grid grid-cols-3 gap-4">

@@ -31,3 +31,35 @@ export const EMPTY_SENSORS: SensorData = {
   air: { aqi: null, pm25: null, pm10: null },
   updatedAt: null,
 };
+
+/** Home Assistant에 붙은 가전. 집 서버가 HA 앱으로 돌 때만 온다 */
+export interface Appliances {
+  vacuum: {
+    state: string;
+    status: string | null;
+    battery: number | null;
+    error: string | null;
+    mainBrushHours: number | null;
+    filterHours: number | null;
+    lastCleanEnd: string | null;
+  } | null;
+  projector: { on: boolean; source: string | null; sources: string[]; volume: number | null; muted: boolean | null } | null;
+  printer: {
+    state: string;
+    lowInk: boolean;
+    noInk: boolean;
+    noPaper: boolean;
+    paperJam: boolean;
+    doorOpen: boolean;
+    totalPages: number | null;
+  } | null;
+  speaker: { state: string; title: string | null } | null;
+}
+
+export type ApplianceThing = "vacuum" | "projector";
+export type ApplianceAction =
+  | { action: "start" | "pause" | "dock" | "locate" }
+  | { action: "on" | "off" }
+  | { action: "volume"; value: number }
+  | { action: "mute"; value: boolean }
+  | { action: "source"; value: string };

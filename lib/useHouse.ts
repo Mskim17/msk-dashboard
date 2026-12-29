@@ -2,7 +2,15 @@
 // 집 서버 값(10초마다)과 기기 제어. 로그인이 풀리면 /login으로 보낸다.
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { EMPTY_SENSORS, type Device, type Operation, type SensorData } from "@/lib/types";
+import {
+  EMPTY_SENSORS,
+  type ApplianceAction,
+  type ApplianceThing,
+  type Appliances,
+  type Device,
+  type Operation,
+  type SensorData,
+} from "@/lib/types";
 
 const POLL_MS = 10_000;
 
@@ -14,6 +22,10 @@ export function useHouse() {
   const [gateway, setGateway] = useState<{ connected: boolean; error: string | null }>({ connected: false, error: null });
   const [busy, setBusy] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  /** null: 아직 불러오지 못함. 못 불러오면 applianceError에 이유 */
+  const [appliances, setAppliances] = useState<Appliances | null>(null);
+  const [applianceError, setApplianceError] = useState<string | null>(null);
+  const [applianceBusy, setApplianceBusy] = useState<Set<ApplianceThing>>(new Set());
 
   const toLogin = useCallback(() => router.replace("/login"), [router]);
 
@@ -32,7 +44,15 @@ export function useHouse() {
   );
 
   const refresh = useCallback(async () => {
-    const [s, d] = await Promise.allSettled([get("/api/house/dashboard"), get("/api/house/devices")]);
+    const [s, d, a] = await Promise.allSettled([
+      get("/api/house/dashboard"),
+      get("/api/house/devices"),
+      get("/api/house/appliances"),
+    ]);
+    if (a.status === "fulfilled") {
+      if (a.value) setAppliances(a.value);
+      setApplianceError(null);
+    } else setApplianceError(a.reason instanceof Error ? a.reason.message : "불러오기 실패");
     if (s.status === "fulfilled") {
       if (s.value) setSensors(s.value);
       setOnline(true);
@@ -90,12 +110,54 @@ export function useHouse() {
     [operate],
   );
 
+  /** 로봇청소기 · 빔프로젝터 제어. 서버가 바뀐 가전 목록을 돌려준다 */
+  const act = useCallback(
+    async (thing: ApplianceThing, body: ApplianceAction) => {
+      setApplianceBusy((b) => new Set(b).add(thing));
+      setError(null);
+      try {
+        const res = await fetch(`/api/house/appliances/${thing}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (res.status === 401) return toLogin();
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error ?? "제어 실패");
+        setAppliances(json);
+      } catch (e) {
+        setError(`${thing === "vacuum" ? "로봇청소기" : "빔프로젝터"}: ${e instanceof Error ? e.message : "제어 실패"}`);
+      } finally {
+        setApplianceBusy((b) => {
+          const next = new Set(b);
+          next.delete(thing);
+          return next;
+        });
+      }
+    },
+    [toLogin],
+  );
+
   const logout = useCallback(async () => {
     await fetch("/api/login", { method: "DELETE" });
     toLogin();
   }, [toLogin]);
 
-  return { sensors, online, devices, gateway, busy, error, operate, operateMany, logout };
+  return {
+    sensors,
+    online,
+    devices,
+    gateway,
+    busy,
+    error,
+    operate,
+    operateMany,
+    logout,
+    appliances,
+    applianceError,
+    applianceBusy,
+    act,
+  };
 }
 
 export type House = ReturnType<typeof useHouse>;
