@@ -83,6 +83,8 @@ export function PushButton({ className, onClass, offClass }: { className: string
     });
     await post("/api/house/push/subscribe", { subscription: sub.toJSON() });
     setState({ kind: "on", sub });
+    // 켜자마자 이 휴대폰으로 확인 알림을 보낸다(실패해도 켜진 상태는 그대로)
+    await post("/api/house/push/test", { endpoint: sub.endpoint }).catch(() => {});
   };
 
   const turnOff = async (sub: PushSubscription) => {
