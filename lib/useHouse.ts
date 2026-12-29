@@ -145,6 +145,21 @@ export function useHouse() {
   );
 
   const logout = useCallback(async () => {
+    // 로그아웃하면 이 기기의 알림도 끈다(로그인이 살아 있을 때 집 서버에서 먼저 지운다)
+    try {
+      const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+      const sub = await reg?.pushManager.getSubscription();
+      if (sub) {
+        await fetch("/api/house/push/unsubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        }).catch(() => {});
+        await sub.unsubscribe();
+      }
+    } catch {
+      // 알림을 못 꺼도 로그아웃은 한다
+    }
     await fetch("/api/login", { method: "DELETE" });
     toLogin();
   }, [toLogin]);
