@@ -14,7 +14,7 @@ import {
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { KakaoMap } from "./KakaoMap";
 import { ApplianceCards } from "./Appliances";
-import { PushControl } from "./Push";
+import { PushButton } from "./Push";
 
 const today = () =>
   new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
@@ -55,6 +55,11 @@ export function Desktop({ house }: { house: House }) {
               <span className={`h-2 w-2 rounded-full ${online ? "bg-[#3C7A34]" : "bg-[#B5402A]"}`} />
               {online ? "집 서버 연결됨" : "집 서버 연결 끊김"}
             </span>
+            <PushButton
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#D9D4CA] bg-white hover:bg-[#FBFAF7]"
+              onClass="text-[#2F3B52]"
+              offClass="text-[#8A847A]"
+            />
             <button
               onClick={logout}
               className="h-11 rounded-[10px] border border-[#D9D4CA] bg-white px-4 text-sm text-[#3A3630] hover:bg-[#FBFAF7]"
@@ -63,8 +68,6 @@ export function Desktop({ house }: { house: House }) {
             </button>
           </div>
         </header>
-
-        <PushControl theme="desktop" />
 
         <section className="flex flex-col gap-3.5">
           <div className="flex items-baseline justify-between gap-4">

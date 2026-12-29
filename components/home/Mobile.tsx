@@ -6,7 +6,7 @@ import type { Device } from "@/lib/types";
 import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
-import { PushControl } from "./Push";
+import { PushButton } from "./Push";
 
 /** 귀가 버튼이 켜는 기기(이름) */
 const HOME_SCENE = ["독서등"];
@@ -35,16 +35,17 @@ export function Mobile({ house }: { house: House }) {
             {online ? `● 연결됨${time ? ` · ${time}` : ""}` : "○ 집 서버 연결 끊김"}
           </span>
         </div>
-        <button
-          onClick={logout}
-          aria-label="로그아웃"
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#15181E]"
-        >
-          <LogOut className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-2">
+          <PushButton
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#15181E]"
+            onClass="text-[#2D5BD8]"
+            offClass="text-[#8A919E]"
+          />
+          <button onClick={logout} aria-label="로그아웃" className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#15181E]">
+            <LogOut className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </header>
-
-      <PushControl theme="mobile" />
 
       <div className="grid grid-cols-3 gap-2.5">
         <Stat label="실내" value={degrees(sensors.indoor.temperature)} sub={`습도 ${percent(sensors.indoor.humidity)}`} subClass="text-[#2D5BD8]" />
