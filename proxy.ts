@@ -26,6 +26,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 로그인 화면 · 로그인 API · 정적 파일은 그냥 통과
-  matcher: ["/((?!login|api/login|_next/static|_next/image|favicon.ico).*)"],
+  // 로그인 화면 · 로그인 API · 정적 파일 · 웹앱 파일(manifest · 서비스 워커 · 아이콘)은 그냥 통과.
+  // manifest는 브라우저가 쿠키 없이 받아 가므로 막으면 홈 화면 추가가 깨진다.
+  matcher: ["/((?!login|api/login|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|apple-icon).*)"],
 };

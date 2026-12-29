@@ -14,6 +14,7 @@ import {
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { KakaoMap } from "./KakaoMap";
 import { ApplianceCards } from "./Appliances";
+import { PushControl } from "./Push";
 
 const today = () =>
   new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
@@ -62,6 +63,8 @@ export function Desktop({ house }: { house: House }) {
             </button>
           </div>
         </header>
+
+        <PushControl theme="desktop" />
 
         <section className="flex flex-col gap-3.5">
           <div className="flex items-baseline justify-between gap-4">

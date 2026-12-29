@@ -6,6 +6,7 @@ import type { Device } from "@/lib/types";
 import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
+import { PushControl } from "./Push";
 
 /** 귀가 버튼이 켜는 기기(이름) */
 const HOME_SCENE = ["독서등"];
@@ -42,6 +43,8 @@ export function Mobile({ house }: { house: House }) {
           <LogOut className="h-5 w-5" aria-hidden="true" />
         </button>
       </header>
+
+      <PushControl theme="mobile" />
 
       <div className="grid grid-cols-3 gap-2.5">
         <Stat label="실내" value={degrees(sensors.indoor.temperature)} sub={`습도 ${percent(sensors.indoor.humidity)}`} subClass="text-[#2D5BD8]" />

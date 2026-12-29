@@ -13,6 +13,8 @@ const plex = IBM_Plex_Sans_KR({
 export const metadata: Metadata = {
   title: "MSK House Dashboard",
   description: "홈 IoT 대시보드",
+  // 아이폰 홈 화면에 추가했을 때 앱처럼(주소창 없이) 열린다
+  appleWebApp: { title: "MSK House", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
