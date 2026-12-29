@@ -56,10 +56,11 @@ export interface Appliances {
   speaker: { state: string; title: string | null } | null;
 }
 
-export type ApplianceThing = "vacuum" | "projector";
+export type ApplianceThing = "vacuum" | "projector" | "speaker";
 export type ApplianceAction =
   | { action: "start" | "pause" | "dock" | "locate" }
   | { action: "on" | "off" }
   | { action: "volume"; value: number }
   | { action: "mute"; value: boolean }
-  | { action: "source"; value: string };
+  | { action: "source"; value: string }
+  | { action: "say"; value: string };

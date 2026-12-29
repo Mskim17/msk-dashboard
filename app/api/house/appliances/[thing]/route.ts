@@ -1,6 +1,6 @@
 import { house } from "@/lib/house";
 
-const THINGS = new Set(["vacuum", "projector"]);
+const THINGS = new Set(["vacuum", "projector", "speaker"]);
 
 export async function POST(request: Request, { params }: { params: Promise<{ thing: string }> }) {
   const { thing } = await params;

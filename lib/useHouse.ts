@@ -13,6 +13,7 @@ import {
 } from "@/lib/types";
 
 const POLL_MS = 10_000;
+const APPLIANCE_NAME: Record<ApplianceThing, string> = { vacuum: "로봇청소기", projector: "빔프로젝터", speaker: "구글 홈 미니" };
 
 export function useHouse() {
   const router = useRouter();
@@ -121,12 +122,17 @@ export function useHouse() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
-        if (res.status === 401) return toLogin();
+        if (res.status === 401) {
+          toLogin();
+          return false;
+        }
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "제어 실패");
         setAppliances(json);
+        return true;
       } catch (e) {
-        setError(`${thing === "vacuum" ? "로봇청소기" : "빔프로젝터"}: ${e instanceof Error ? e.message : "제어 실패"}`);
+        setError(`${APPLIANCE_NAME[thing]}: ${e instanceof Error ? e.message : "제어 실패"}`);
+        return false;
       } finally {
         setApplianceBusy((b) => {
           const next = new Set(b);

@@ -1,5 +1,5 @@
 "use client";
-// Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 프린터 · 거실 스피커). 휴대폰 · PC가 같이 쓰고 색만 다르다.
+// Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 프린터 · 구글 홈 미니). 휴대폰 · PC가 같이 쓰고 색만 다르다.
 import { useState } from "react";
 import { Bot, Printer, Projector, Speaker, Volume2, VolumeX } from "lucide-react";
 import type { House } from "@/lib/useHouse";
@@ -73,7 +73,7 @@ export function ApplianceCards({ house, theme, className }: { house: House; them
       {appliances.vacuum && <VacuumCard house={house} t={t} v={appliances.vacuum} />}
       {appliances.projector && <ProjectorCard house={house} t={t} p={appliances.projector} />}
       {appliances.printer && <PrinterCard t={t} p={appliances.printer} />}
-      {appliances.speaker && <SpeakerCard t={t} s={appliances.speaker} />}
+      {appliances.speaker && <SpeakerCard house={house} t={t} s={appliances.speaker} />}
     </div>
   );
 }
@@ -288,15 +288,46 @@ function PrinterCard({ t, p }: { t: T; p: NonNullable<Data["printer"]> }) {
   );
 }
 
-function SpeakerCard({ t, s }: { t: T; s: NonNullable<Data["speaker"]> }) {
+/** 구글 홈 미니로 보낼 문장 최대 길이(집 서버와 같게) */
+const MAX_SAY = 200;
+
+function SpeakerCard({ house, t, s }: { house: House; t: T; s: NonNullable<Data["speaker"]> }) {
+  const busy = house.applianceBusy.has("speaker");
+  const [text, setText] = useState("");
   const playing = s.state === "playing";
+  const offline = s.state === "unavailable";
+  const say = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const message = text.trim();
+    if (!message) return;
+    if (await house.act("speaker", { action: "say", value: message })) setText("");
+  };
   return (
     <Card
       t={t}
       icon={<Speaker className={iconClass} aria-hidden="true" strokeWidth={1.8} />}
-      title="거실 스피커"
-      status={[SPEAKER_STATE[s.state] ?? s.state, playing ? s.title : null].filter(Boolean).join(" · ")}
-      active={playing}
-    />
+      title="구글 홈 미니"
+      status={busy ? "말하는 중..." : [SPEAKER_STATE[s.state] ?? s.state, playing ? s.title : null].filter(Boolean).join(" · ")}
+      active={playing || busy}
+    >
+      <form onSubmit={say} className="flex gap-2">
+        <input
+          value={text}
+          onChange={(e) => setText(e.currentTarget.value)}
+          maxLength={MAX_SAY}
+          placeholder="스피커로 말할 문장"
+          aria-label="구글 홈 미니로 말할 문장"
+          disabled={busy || offline}
+          className={`h-11 min-w-0 flex-1 rounded-[10px] px-3 text-sm disabled:opacity-50 ${t.secondary}`}
+        />
+        <button
+          type="submit"
+          disabled={busy || offline || !text.trim()}
+          className={`h-11 shrink-0 rounded-[10px] px-4 text-sm font-medium transition-colors disabled:opacity-50 ${t.primary}`}
+        >
+          말하기
+        </button>
+      </form>
+    </Card>
   );
 }
