@@ -14,10 +14,14 @@ const HOME_SCENE = ["독서등"];
 const HEATER = "코타츠";
 
 export function Mobile({ house }: { house: House }) {
-  const { sensors, online, devices, gateway, busy, error, operate, operateMany, logout } = house;
+  const { sensors, online, devices, gateway, busy, error, operate, operateMany, appliances, act, logout } = house;
   const now = useNow();
   const list = sortDevices(devices ?? []);
   const onDevices = list.filter((d) => d.on);
+  const projectorOn = appliances?.projector?.on === true;
+  /** 외출: 켜진 전등 · 콘센트와 빔프로젝터를 함께 끈다 */
+  const leaveHome = () =>
+    Promise.all([operateMany(onDevices, { on: false }), projectorOn ? act("projector", { action: "off" }) : null]);
   const homeDevices = list.filter((d) => HOME_SCENE.includes(d.name) && !d.on);
   const heater = list.find((d) => d.name === HEATER);
   const rec = getApplianceRecommendation(sensors.indoor.temperature, sensors.indoor.humidity, sensors.outdoor.humidity);
@@ -104,8 +108,8 @@ export function Mobile({ house }: { house: House }) {
 
       <div className="fixed inset-x-0 bottom-0 grid grid-cols-2 gap-2.5 bg-[#EEF1F5]/95 px-5 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] backdrop-blur">
         <button
-          onClick={() => operateMany(onDevices, { on: false })}
-          disabled={onDevices.length === 0}
+          onClick={leaveHome}
+          disabled={onDevices.length === 0 && !projectorOn}
           className="h-[52px] rounded-[14px] bg-[#15181E] text-[15px] font-medium text-white disabled:opacity-40"
         >
           외출 · 모두 끄기
