@@ -146,7 +146,19 @@ export function motionText(motion: { detected: boolean | null; since: string | n
   const since = motion.since ? Date.parse(motion.since) : NaN;
   if (!Number.isFinite(since)) return { text: "움직임 없음", active: false };
   const min = Math.max(0, Math.floor((now - since) / 60_000));
-  if (min < 1) return { text: "방금 전까지 움직임", active: false };
+  const at = clockText(since, now);
+  if (min < 1) return { text: `방금 전까지 움직임 (${at})`, active: false };
   const h = Math.floor(min / 60);
-  return { text: `마지막 움직임 ${h ? `${h}시간 ${min % 60}분` : `${min}분`} 전`, active: false };
+  const ago = h >= 24 ? `${Math.floor(h / 24)}일` : h ? `${h}시간 ${min % 60}분` : `${min}분`;
+  return { text: `마지막 움직임 ${ago} 전 (${at})`, active: false };
+}
+
+/** 한국 시각 "23:05". 오늘이 아니면 "어제 23:05" 또는 "12/28 23:05" */
+function clockText(ms: number, now: number) {
+  const day = (t: number) => new Date(t).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
+  const hm = new Date(ms).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+  if (day(ms) === day(now)) return hm;
+  if (day(ms) === day(now - 86_400_000)) return `어제 ${hm}`;
+  const md = new Date(ms).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).replace(/\.\s?/g, "/").replace(/\/$/, "");
+  return `${md} ${hm}`;
 }
