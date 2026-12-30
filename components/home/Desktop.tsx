@@ -62,8 +62,12 @@ export function Desktop({ house }: { house: House }) {
               {online ? "집 서버 연결됨" : "집 서버 연결 끊김"}
             </span>
             {motion && (
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] text-[#3A3630] ring-1 ring-[#D9D4CA]">
-                <span className={`h-2 w-2 rounded-full ${motion.active ? "bg-[#3A6EA5]" : "bg-[#C9C3B8]"}`} aria-hidden="true" />
+              <span
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold ${
+                  motion.active ? "bg-[#E3EDF8] text-[#2A4F7A]" : "bg-[#EDEAE4] text-[#5F5A52]"
+                }`}
+              >
+                <span className={`h-2 w-2 rounded-full ${motion.active ? "bg-[#3A6EA5]" : "bg-[#A9A397]"}`} aria-hidden="true" />
                 거실 · {motion.text}
               </span>
             )}
