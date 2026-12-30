@@ -1,5 +1,6 @@
 "use client";
 // PC 화면(1안 · 제어 먼저): 큰 기기 타일 → 가전 → 실내 · 바깥 · 공기 → 지도
+import { MotionLamp } from "./MotionLamp";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import {
@@ -67,7 +68,7 @@ export function Desktop({ house }: { house: House }) {
                   motion.active ? "bg-[#E3EDF8] text-[#2A4F7A]" : "bg-[#EDEAE4] text-[#5F5A52]"
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${motion.active ? "bg-[#3A6EA5]" : "bg-[#A9A397]"}`} aria-hidden="true" />
+                <MotionLamp active={motion.active} />
                 거실 · {motion.text}
               </span>
             )}

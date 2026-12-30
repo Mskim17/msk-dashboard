@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
+import { MotionLamp } from "./MotionLamp";
 import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, motionText, onFor, percent } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
@@ -59,7 +60,7 @@ export function Mobile({ house }: { house: House }) {
       </div>
       {motion && (
         <div className="-mt-1.5 flex items-center gap-2 rounded-[14px] bg-white px-3.5 py-2.5 text-sm">
-          <span className={`h-2 w-2 shrink-0 rounded-full ${motion.active ? "bg-[#2D5BD8]" : "bg-[#C9CFD9]"}`} aria-hidden="true" />
+          <MotionLamp active={motion.active} />
           <span className="text-[#586070]">거실</span>
           <span className={motion.active ? "font-medium text-[#15181E]" : "text-[#15181E]"}>{motion.text}</span>
         </div>
@@ -162,8 +163,13 @@ function DeviceRow({
     : d.on
       ? [d.type === "light" && d.brightness !== null ? `밝기 ${d.brightness}%` : null, since].filter(Boolean).join(" · ")
       : "";
+  const tint = !d.on
+    ? { row: "bg-white", track: "bg-[#C9CFD9]", accent: "accent-[#2D5BD8]" }
+    : d.type === "light"
+      ? { row: "bg-[#FCEFD2]", track: "bg-[#E0A21C]", accent: "accent-[#E0A21C]" }
+      : { row: "bg-[#E1E7F2]", track: "bg-[#2F3B52]", accent: "accent-[#2F3B52]" };
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-white px-4 py-3.5">
+    <div className={`flex flex-col gap-2 rounded-2xl px-4 py-3.5 transition-colors ${tint.row}`}>
       <div className="flex items-center gap-3.5">
         <DeviceIcon device={d} className={`h-6 w-6 shrink-0 ${d.on ? "text-[#C78A00]" : "text-[#8A919E]"}`} />
         <span className="flex min-w-0 flex-1 flex-col">
@@ -176,7 +182,7 @@ function DeviceRow({
           aria-label={d.name}
           onClick={onToggle}
           disabled={busy || !d.reachable}
-          className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${d.on ? "bg-[#2D5BD8]" : "bg-[#C9CFD9]"}`}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${tint.track}`}
         >
           <span
             className={`absolute top-[3px] h-[26px] w-[26px] rounded-full bg-white shadow-sm transition-all ${d.on ? "left-[27px]" : "left-[3px]"}`}
@@ -184,7 +190,7 @@ function DeviceRow({
         </button>
       </div>
       {d.type === "light" && d.on && d.brightness !== null && (
-        <BrightnessSlider device={d} disabled={busy || !d.reachable} onCommit={onBrightness} className="w-full accent-[#2D5BD8]" />
+        <BrightnessSlider device={d} disabled={busy || !d.reachable} onCommit={onBrightness} className={`w-full ${tint.accent}`} />
       )}
     </div>
   );
