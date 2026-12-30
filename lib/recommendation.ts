@@ -135,3 +135,18 @@ export function onFor(onSince: number | null, now: number) {
   const h = Math.floor(min / 60);
   return h ? `${h}시간 ${min % 60}분째` : `${min}분째`;
 }
+
+/**
+ * 거실 움직임 한 줄. 지금 움직이면 "지금 움직임 있음", 아니면 움직임이 끝난 지 얼마나 됐는지.
+ * 모르면(센서 없음 · 예전 집 서버) null — 화면에서 숨긴다
+ */
+export function motionText(motion: { detected: boolean | null; since: string | null } | undefined, now: number) {
+  if (!motion || motion.detected === null) return null;
+  if (motion.detected) return { text: "지금 움직임 있음", active: true };
+  const since = motion.since ? Date.parse(motion.since) : NaN;
+  if (!Number.isFinite(since)) return { text: "움직임 없음", active: false };
+  const min = Math.max(0, Math.floor((now - since) / 60_000));
+  if (min < 1) return { text: "방금 전까지 움직임", active: false };
+  const h = Math.floor(min / 60);
+  return { text: `마지막 움직임 ${h ? `${h}시간 ${min % 60}분` : `${min}분`} 전`, active: false };
+}

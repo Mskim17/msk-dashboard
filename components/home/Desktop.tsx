@@ -8,6 +8,7 @@ import {
   degrees,
   getApplianceRecommendation,
   getVentilation,
+  motionText,
   onFor,
   percent,
 } from "@/lib/recommendation";
@@ -39,6 +40,7 @@ export function Desktop({ house }: { house: House }) {
   const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : null;
   const pm = (v: string | null) => (v ? parseFloat(v).toFixed(1) : "--");
+  const motion = motionText(sensors.motion, now);
 
   return (
     <div className="min-h-screen bg-[#F6F4EF] text-[#1F1D1A] px-8 py-10 lg:px-12">
@@ -59,6 +61,12 @@ export function Desktop({ house }: { house: House }) {
               <span className={`h-2 w-2 rounded-full ${online ? "bg-[#3C7A34]" : "bg-[#B5402A]"}`} />
               {online ? "집 서버 연결됨" : "집 서버 연결 끊김"}
             </span>
+            {motion && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] text-[#3A3630] ring-1 ring-[#D9D4CA]">
+                <span className={`h-2 w-2 rounded-full ${motion.active ? "bg-[#3A6EA5]" : "bg-[#C9C3B8]"}`} aria-hidden="true" />
+                거실 · {motion.text}
+              </span>
+            )}
             <PushButton
               className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#D9D4CA] bg-white hover:bg-[#FBFAF7]"
               onClass="text-[#2F3B52]"

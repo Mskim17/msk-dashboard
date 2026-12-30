@@ -9,6 +9,8 @@ export interface SensorData {
     rain: string | null;
   };
   air: { aqi: string | null; pm25: string | null; pm10: string | null };
+  /** 거실 모션센서. detected는 지금 움직임이 있는지(모르면 null), since는 그 상태가 된 시각(ISO). 예전 집 서버는 보내지 않는다 */
+  motion?: { detected: boolean | null; since: string | null };
   updatedAt: string | null;
 }
 
@@ -29,6 +31,7 @@ export const EMPTY_SENSORS: SensorData = {
   indoor: { temperature: null, humidity: null },
   outdoor: { weather: null, temperature: null, feelTemperature: null, humidity: null, windSpeed: null, rain: null },
   air: { aqi: null, pm25: null, pm10: null },
+  motion: { detected: null, since: null },
   updatedAt: null,
 };
 
