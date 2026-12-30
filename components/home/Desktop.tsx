@@ -1,6 +1,6 @@
 "use client";
 // PC 화면(1안 · 제어 먼저): 큰 기기 타일 → 가전 → 실내 · 바깥 · 공기 → 지도
-import { MotionLamp } from "./MotionLamp";
+import { MotionLamp, ServerLamp } from "./MotionLamp";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import {
@@ -55,20 +55,20 @@ export function Desktop({ house }: { house: House }) {
           </div>
           <div className="flex items-center gap-3">
             <span
-              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold ${
-                online ? "bg-[#E6F0E4] text-[#2F5A2A]" : "bg-[#FBE4E0] text-[#8A2A1A]"
+              className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold ${
+                online ? "bg-[#EDEAE4] text-[#2F5A2A]" : "bg-[#FBE4E0] text-[#8A2A1A]"
               }`}
             >
-              <span className={`h-2 w-2 rounded-full ${online ? "bg-[#3C7A34]" : "bg-[#B5402A]"}`} />
-              {online ? "집 서버 연결됨" : "집 서버 연결 끊김"}
+              <ServerLamp online={online} size="sm" />
+              {online ? "서버 연결됨" : "서버 연결 끊김"}
             </span>
             {motion && (
               <span
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold ${
+                className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold ${
                   motion.active ? "bg-[#E3EDF8] text-[#2A4F7A]" : "bg-[#EDEAE4] text-[#5F5A52]"
                 }`}
               >
-                <MotionLamp active={motion.active} />
+                <MotionLamp active={motion.active} size="sm" />
                 거실 · {motion.text}
               </span>
             )}

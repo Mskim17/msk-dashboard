@@ -3,7 +3,7 @@
 import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
-import { MotionLamp } from "./MotionLamp";
+import { MotionLamp, ServerLamp } from "./MotionLamp";
 import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, motionText, onFor, percent } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
@@ -37,8 +37,9 @@ export function Mobile({ house }: { house: House }) {
       <header className="flex items-center justify-between">
         <div className="flex flex-col gap-0.5">
           <h1 className="text-[22px] font-bold">우리 집</h1>
-          <span className={`text-[13px] ${online ? "text-[#586070]" : "text-[#B5402A]"}`}>
-            {online ? `● 연결됨${time ? ` · ${time}` : ""}` : "○ 집 서버 연결 끊김"}
+          <span className={`flex items-center gap-1.5 text-[13px] ${online ? "text-[#586070]" : "text-[#B5402A]"}`}>
+            <ServerLamp online={online} size="xs" />
+            {online ? `서버 연결됨${time ? ` · ${time}` : ""}` : "서버 연결 끊김"}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -59,7 +60,7 @@ export function Mobile({ house }: { house: House }) {
         <Stat label="미세먼지" value={aqi} sub={`PM2.5 ${sensors.air.pm25 ? parseFloat(sensors.air.pm25).toFixed(1) : "--"}`} />
       </div>
       {motion && (
-        <div className="-mt-1.5 flex items-center gap-2 rounded-[14px] bg-white px-3.5 py-2.5 text-sm">
+        <div className="-mt-1.5 flex items-center gap-2.5 rounded-[14px] bg-white py-2 pl-2.5 pr-3.5 text-sm">
           <MotionLamp active={motion.active} />
           <span className="text-[#586070]">거실</span>
           <span className={motion.active ? "font-medium text-[#15181E]" : "text-[#15181E]"}>{motion.text}</span>
