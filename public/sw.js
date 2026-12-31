@@ -10,6 +10,8 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || "MSK House", {
       body: data.body || "",
       tag: data.tag,
+      // 같은 tag 알림이 알림 센터에 남아 있어도 조용히 바꿔치지 말고 다시 울린다
+      renotify: Boolean(data.tag),
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
     }),
