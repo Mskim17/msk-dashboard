@@ -1,6 +1,6 @@
 "use client";
 // PC 화면(1안 · 제어 먼저): 큰 기기 타일 → 가전 → 실내 · 바깥 · 공기 → 지도
-import { MotionLamp, ServerLamp } from "./MotionLamp";
+import { ServerLamp } from "./StatusLamp";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import {
@@ -9,7 +9,6 @@ import {
   degrees,
   getApplianceRecommendation,
   getVentilation,
-  motionText,
   onFor,
   percent,
 } from "@/lib/recommendation";
@@ -41,7 +40,6 @@ export function Desktop({ house }: { house: House }) {
   const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : null;
   const pm = (v: string | null) => (v ? parseFloat(v).toFixed(1) : "--");
-  const motion = motionText(sensors.motion, now);
 
   return (
     <div className="min-h-screen bg-[#F6F4EF] text-[#1F1D1A] px-8 py-10 lg:px-12">
@@ -62,16 +60,6 @@ export function Desktop({ house }: { house: House }) {
               <ServerLamp online={online} size="sm" />
               {online ? "서버 연결됨" : "서버 연결 끊김"}
             </span>
-            {motion && (
-              <span
-                className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold ${
-                  motion.active ? "bg-[#E3EDF8] text-[#2A4F7A]" : "bg-[#EDEAE4] text-[#5F5A52]"
-                }`}
-              >
-                <MotionLamp active={motion.active} size="sm" />
-                거실 · {motion.text}
-              </span>
-            )}
             <PushButton
               className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#D9D4CA] bg-white hover:bg-[#FBFAF7]"
               onClass="text-[#2F3B52]"

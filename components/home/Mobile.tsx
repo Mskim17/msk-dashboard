@@ -3,8 +3,8 @@
 import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
-import { MotionLamp, ServerLamp } from "./MotionLamp";
-import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, motionText, onFor, percent } from "@/lib/recommendation";
+import { ServerLamp } from "./StatusLamp";
+import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
 import { PushButton } from "./Push";
@@ -30,7 +30,6 @@ export function Mobile({ house }: { house: House }) {
   const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : "--";
   const time = sensors.updatedAt?.split(". ").pop()?.replace(/:\d\d$/, "");
-  const motion = motionText(sensors.motion, now);
 
   return (
     <div className="flex min-h-dvh flex-col gap-[18px] bg-[#EEF1F5] px-5 pt-7 pb-[calc(96px+env(safe-area-inset-bottom))] text-[#15181E]">
@@ -59,13 +58,6 @@ export function Mobile({ house }: { house: House }) {
         <Stat label={`바깥${weather ? ` · ${weather}` : ""}`} value={degrees(sensors.outdoor.temperature)} sub={`체감 ${degrees(sensors.outdoor.feelTemperature)}`} />
         <Stat label="미세먼지" value={aqi} sub={`PM2.5 ${sensors.air.pm25 ? parseFloat(sensors.air.pm25).toFixed(1) : "--"}`} />
       </div>
-      {motion && (
-        <div className="-mt-1.5 flex items-center gap-2.5 rounded-[14px] bg-white py-2 pl-2.5 pr-3.5 text-sm">
-          <MotionLamp active={motion.active} />
-          <span className="text-[#586070]">거실</span>
-          <span className={motion.active ? "font-medium text-[#15181E]" : "text-[#15181E]"}>{motion.text}</span>
-        </div>
-      )}
 
       {needsHeat && heater && !heater.on ? (
         <div className="flex items-center gap-3 rounded-[14px] bg-[#FFE9DC] px-3.5 py-3 text-sm text-[#8A3B12]">
