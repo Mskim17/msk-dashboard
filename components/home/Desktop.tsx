@@ -88,6 +88,41 @@ export function Desktop({ house }: { house: House }) {
           </div>
         </header>
 
+        <section className={`grid gap-4 ${showUv ? "grid-cols-4" : "grid-cols-3"}`}>
+          <Climate title="실내" tone={indoorTone(sensors.indoor.temperature)}>
+            <Big value={degrees(sensors.indoor.temperature)} side={percent(sensors.indoor.humidity)} sideClass="text-[22px] font-medium text-[#3A6EA5]" />
+            {dehumidifierHumidity !== null && <p className="-mt-2 text-xs text-[#8A857C]">제습기 센서 습도 {dehumidifierHumidity}%</p>}
+            <p
+              className={`rounded-[10px] px-3 py-2.5 text-sm ${
+                rec.action.includes("쾌적") ? "bg-[#EEF3EC] text-[#2F5A2A]" : "bg-[#FBEDE4] text-[#8A3B12]"
+              }`}
+            >
+              {rec.reason}
+            </p>
+          </Climate>
+          <Climate title={`바깥${weather ? ` · ${weather}` : ""}`} tone={weatherTone(kind)} icon={<WeatherIcon kind={kind} className="h-8 w-8" />}>
+            <Big value={degrees(sensors.outdoor.temperature)} side={`체감 ${degrees(sensors.outdoor.feelTemperature)}`} />
+            <p className="text-sm text-[#5F5A52]">
+              습도 {percent(sensors.outdoor.humidity)} · 바람 {sensors.outdoor.windSpeed?.replace(" ", "") ?? "--"} · 강수{" "}
+              {sensors.outdoor.rain ?? "0"}
+            </p>
+          </Climate>
+          <Climate title={`공기${aqi ? ` · ${aqi}` : ""}${airAlarm ? ` · ${airAlarm}` : ""}`} tone={airAlarmTone(sensors.air.alarm) ?? aqiTone(sensors.air.aqi)}>
+            <Big value={pm(sensors.air.pm25)} side="PM2.5 μg/m³" />
+            <p className="text-sm text-[#5F5A52]">
+              PM10 {pm(sensors.air.pm10)} · {vent.label}
+            </p>
+          </Climate>
+          {showUv && uv.max !== null && (
+            <Climate title={`자외선 · ${uv.day}`} tone={uvTone(uv.max)}>
+              <Big value={uvLevel(uv.max)} side={`최고 ${uv.max}`} sideClass={`text-base ${uvTone(uv.max)?.sub ?? "text-[#5F5A52]"}`} />
+              <p className={`text-sm ${uvTone(uv.max)?.sub ?? "text-[#5F5A52]"}`}>
+                {uv.now !== null ? `지금 ${uv.now}` : "기상청 예보"}
+              </p>
+            </Climate>
+          )}
+        </section>
+
         <section className="flex flex-col gap-3.5">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-lg font-semibold">전등 · 콘센트</h2>
@@ -127,41 +162,6 @@ export function Desktop({ house }: { house: House }) {
         <section className="flex flex-col gap-3.5">
           <h2 className="text-lg font-semibold">가전</h2>
           <ApplianceCards house={house} theme="desktop" className="grid grid-cols-2 items-start gap-4 lg:grid-cols-4" />
-        </section>
-
-        <section className={`grid gap-4 ${showUv ? "grid-cols-4" : "grid-cols-3"}`}>
-          <Climate title="실내" tone={indoorTone(sensors.indoor.temperature)}>
-            <Big value={degrees(sensors.indoor.temperature)} side={percent(sensors.indoor.humidity)} sideClass="text-[22px] font-medium text-[#3A6EA5]" />
-            {dehumidifierHumidity !== null && <p className="-mt-2 text-xs text-[#8A857C]">제습기 센서 습도 {dehumidifierHumidity}%</p>}
-            <p
-              className={`rounded-[10px] px-3 py-2.5 text-sm ${
-                rec.action.includes("쾌적") ? "bg-[#EEF3EC] text-[#2F5A2A]" : "bg-[#FBEDE4] text-[#8A3B12]"
-              }`}
-            >
-              {rec.reason}
-            </p>
-          </Climate>
-          <Climate title={`바깥${weather ? ` · ${weather}` : ""}`} tone={weatherTone(kind)} icon={<WeatherIcon kind={kind} className="h-8 w-8" />}>
-            <Big value={degrees(sensors.outdoor.temperature)} side={`체감 ${degrees(sensors.outdoor.feelTemperature)}`} />
-            <p className="text-sm text-[#5F5A52]">
-              습도 {percent(sensors.outdoor.humidity)} · 바람 {sensors.outdoor.windSpeed?.replace(" ", "") ?? "--"} · 강수{" "}
-              {sensors.outdoor.rain ?? "0"}
-            </p>
-          </Climate>
-          <Climate title={`공기${aqi ? ` · ${aqi}` : ""}${airAlarm ? ` · ${airAlarm}` : ""}`} tone={airAlarmTone(sensors.air.alarm) ?? aqiTone(sensors.air.aqi)}>
-            <Big value={pm(sensors.air.pm25)} side="PM2.5 μg/m³" />
-            <p className="text-sm text-[#5F5A52]">
-              PM10 {pm(sensors.air.pm10)} · {vent.label}
-            </p>
-          </Climate>
-          {showUv && uv.max !== null && (
-            <Climate title={`자외선 · ${uv.day}`} tone={uvTone(uv.max)}>
-              <Big value={uvLevel(uv.max)} side={`최고 ${uv.max}`} sideClass={`text-base ${uvTone(uv.max)?.sub ?? "text-[#5F5A52]"}`} />
-              <p className={`text-sm ${uvTone(uv.max)?.sub ?? "text-[#5F5A52]"}`}>
-                {uv.now !== null ? `지금 ${uv.now}` : "기상청 예보"}
-              </p>
-            </Climate>
-          )}
         </section>
 
         <KakaoMap className="h-[260px] w-full overflow-hidden rounded-[18px] border border-[#E3DED4] bg-[#E9E5DC]" />
