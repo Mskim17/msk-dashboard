@@ -51,7 +51,7 @@ export function Mobile({ house }: { house: House }) {
           label={`바깥${weather ? ` · ${weather}` : ""}`}
           value={degrees(sensors.outdoor.temperature)}
           sub={`체감 ${degrees(sensors.outdoor.feelTemperature)}`}
-          extra={uvText(sensors.outdoor.uv, true)}
+          extra={[`습도 ${percent(sensors.outdoor.humidity)}`, uvText(sensors.outdoor.uv, true)]}
         />
         <Stat label="미세먼지" value={aqi} sub={`PM2.5 ${sensors.air.pm25 ? parseFloat(sensors.air.pm25).toFixed(1) : "--"}`} />
       </div>
@@ -109,13 +109,17 @@ export function Mobile({ house }: { house: House }) {
   );
 }
 
-function Stat({ label, value, sub, subClass = "text-[#586070]", extra }: { label: string; value: string; sub: string; subClass?: string; extra?: string | null }) {
+function Stat({ label, value, sub, subClass = "text-[#586070]", extra = [] }: { label: string; value: string; sub: string; subClass?: string; extra?: (string | null)[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-white p-3.5">
       <span className="truncate text-xs text-[#586070]">{label}</span>
       <span className="text-[26px] font-bold leading-tight">{value}</span>
       <span className={`truncate text-[13px] ${subClass}`}>{sub}</span>
-      {extra && <span className="truncate text-[13px] text-[#586070]">{extra}</span>}
+      {extra.filter(Boolean).map((line) => (
+        <span key={line} className="truncate text-[13px] text-[#586070]">
+          {line}
+        </span>
+      ))}
     </div>
   );
 }
