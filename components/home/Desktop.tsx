@@ -13,6 +13,8 @@ import {
   percent,
   uvLevel,
   uvTone,
+  activeAirAlarm,
+  airAlarmTone,
 } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { KakaoMap } from "./KakaoMap";
@@ -44,6 +46,8 @@ export function Desktop({ house }: { house: House }) {
   const uv = sensors.outdoor.uv;
   const showUv = uv !== undefined && uv !== null && uv.max !== null;
   const pm = (v: string | null) => (v ? parseFloat(v).toFixed(1) : "--");
+  const dehumidifierHumidity = appliances?.dehumidifier?.humidity ?? null;
+  const airAlarm = activeAirAlarm(sensors.air.alarm);
 
   return (
     <div className="min-h-screen bg-[#F6F4EF] text-[#1F1D1A] px-8 py-10 lg:px-12">
@@ -122,6 +126,7 @@ export function Desktop({ house }: { house: House }) {
         <section className={`grid gap-4 ${showUv ? "grid-cols-4" : "grid-cols-3"}`}>
           <Climate title="실내">
             <Big value={degrees(sensors.indoor.temperature)} side={percent(sensors.indoor.humidity)} sideClass="text-[22px] font-medium text-[#3A6EA5]" />
+            {dehumidifierHumidity !== null && <p className="-mt-2 text-xs text-[#8A857C]">제습기 센서 습도 {dehumidifierHumidity}%</p>}
             <p
               className={`rounded-[10px] px-3 py-2.5 text-sm ${
                 rec.action.includes("쾌적") ? "bg-[#EEF3EC] text-[#2F5A2A]" : "bg-[#FBEDE4] text-[#8A3B12]"
@@ -137,7 +142,7 @@ export function Desktop({ house }: { house: House }) {
               {sensors.outdoor.rain ?? "0"}
             </p>
           </Climate>
-          <Climate title={`공기${aqi ? ` · ${aqi}` : ""}`}>
+          <Climate title={`공기${aqi ? ` · ${aqi}` : ""}${airAlarm ? ` · ${airAlarm}` : ""}`} tone={airAlarmTone(sensors.air.alarm)}>
             <Big value={pm(sensors.air.pm25)} side="PM2.5 μg/m³" />
             <p className="text-sm text-[#5F5A52]">
               PM10 {pm(sensors.air.pm10)} · {vent.label}

@@ -134,6 +134,18 @@ export function uvTone(v: number | null) {
   return { card: "bg-[#FCE2DF] border-[#F6C9C4]", text: "text-[#7A1C14]", sub: "text-[#8E3B33]" };
 }
 
+/** 발령 중인 미세먼지 주의보/경보. 없으면 null */
+export function activeAirAlarm(alarm: string | null | undefined) {
+  return alarm && alarm !== "없음" ? alarm : null;
+}
+
+/** 미세먼지 카드 색: 경보 적색, 주의보 연한 적색(자외선과 같은 색) */
+export function airAlarmTone(alarm: string | null | undefined) {
+  const a = activeAirAlarm(alarm);
+  if (!a) return null;
+  return uvTone(a.includes("경보") ? 8 : 6);
+}
+
 /** "54.00 %" → "54%" */
 export function percent(v: string | null) {
   const n = v ? parseFloat(v) : NaN;
