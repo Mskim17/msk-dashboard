@@ -1,5 +1,5 @@
 "use client";
-// 휴대폰 화면(3안 · 리모컨): 요약 → 추천 → 기기 스위치 → 가전 → 외출 · 귀가
+// 휴대폰 화면(3안 · 리모컨): 요약 → 추천 → 기기 스위치 → 가전
 import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
@@ -9,21 +9,13 @@ import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
 import { PushButton } from "./Push";
 
-/** 귀가 버튼이 켜는 기기(이름) */
-const HOME_SCENE = ["독서등"];
 /** 실내가 추우면 켜자고 권하는 기기 */
 const HEATER = "코타츠";
 
 export function Mobile({ house }: { house: House }) {
-  const { sensors, online, devices, gateway, busy, error, operate, operateMany, appliances, act, logout } = house;
+  const { sensors, online, devices, gateway, busy, error, operate, logout } = house;
   const now = useNow();
   const list = sortDevices(devices ?? []);
-  const onDevices = list.filter((d) => d.on);
-  const projectorOn = appliances?.projector?.on === true;
-  /** 외출: 켜진 전등 · 콘센트와 빔프로젝터를 함께 끈다 */
-  const leaveHome = () =>
-    Promise.all([operateMany(onDevices, { on: false }), projectorOn ? act("projector", { action: "off" }) : null]);
-  const homeDevices = list.filter((d) => HOME_SCENE.includes(d.name) && !d.on);
   const heater = list.find((d) => d.name === HEATER);
   const rec = getApplianceRecommendation(sensors.indoor.temperature, sensors.indoor.humidity, sensors.outdoor.humidity);
   const needsHeat = rec.action.includes("난방");
@@ -32,7 +24,7 @@ export function Mobile({ house }: { house: House }) {
   const time = sensors.updatedAt?.split(". ").pop()?.replace(/:\d\d$/, "");
 
   return (
-    <div className="flex min-h-dvh flex-col gap-[18px] bg-[#EEF1F5] px-5 pt-7 pb-[calc(96px+env(safe-area-inset-bottom))] text-[#15181E]">
+    <div className="flex min-h-dvh flex-col gap-[18px] bg-[#EEF1F5] px-5 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] text-[#15181E]">
       <header className="flex items-center justify-between">
         <div className="flex flex-col gap-0.5">
           <h1 className="text-[22px] font-bold">우리 집</h1>
@@ -108,22 +100,6 @@ export function Mobile({ house }: { house: House }) {
       <ApplianceCards house={house} theme="mobile" className="flex flex-col gap-2.5" />
       {error && <p className="text-sm text-[#B5402A]">{error}</p>}
 
-      <div className="fixed inset-x-0 bottom-0 grid grid-cols-2 gap-2.5 bg-[#EEF1F5]/95 px-5 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] backdrop-blur">
-        <button
-          onClick={leaveHome}
-          disabled={onDevices.length === 0 && !projectorOn}
-          className="h-[52px] rounded-[14px] bg-[#15181E] text-[15px] font-medium text-white disabled:opacity-40"
-        >
-          외출 · 모두 끄기
-        </button>
-        <button
-          onClick={() => operateMany(homeDevices, { on: true })}
-          disabled={homeDevices.length === 0}
-          className="h-[52px] rounded-[14px] border border-[#C9CFD9] bg-white text-[15px] font-medium text-[#15181E] disabled:opacity-40"
-        >
-          귀가 · {HOME_SCENE.join(" · ")} 켜기
-        </button>
-      </div>
     </div>
   );
 }
