@@ -1,7 +1,7 @@
 "use client";
-// Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 프린터 · 구글 홈 미니 · 예상 전기 사용량). 휴대폰 · PC가 같이 쓰고 색만 다르다.
+// Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 제습기 · 프린터 · 구글 홈 미니 · 예상 전기 사용량). 휴대폰 · PC가 같이 쓰고 색만 다르다.
 import { useState } from "react";
-import { Bot, Printer, Projector, Speaker, Volume2, VolumeX, Zap } from "lucide-react";
+import { Bot, Droplets, Printer, Projector, Speaker, Volume2, VolumeX, Zap } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Appliances as Data } from "@/lib/types";
 
@@ -74,6 +74,7 @@ export function ApplianceCards({ house, theme, className }: { house: House; them
     <div className={className}>
       {appliances.vacuum && <VacuumCard house={house} t={t} v={appliances.vacuum} />}
       {appliances.projector && <ProjectorCard house={house} t={t} p={appliances.projector} />}
+      {appliances.dehumidifier && <DehumidifierCard house={house} t={t} d={appliances.dehumidifier} />}
       {appliances.printer && <PrinterCard t={t} p={appliances.printer} />}
       {appliances.speaker && <SpeakerCard house={house} t={t} s={appliances.speaker} />}
       {appliances.energy && <EnergyCard t={t} e={appliances.energy} />}
@@ -268,6 +269,98 @@ function VolumeSlider({ value, disabled, accent, onCommit }: { value: number; di
       style={{ accentColor: accent }}
       className="min-w-0 flex-1"
     />
+  );
+}
+
+const DEHUMIDIFIER_MODE: Record<string, string> = {
+  Smart: "스마트",
+  Max: "최대",
+  High: "강",
+  Medium: "중",
+  Quiet: "저소음",
+  ClothesDrying: "의류 건조",
+};
+const TARGETS = [30, 35, 40, 45, 50, 55, 60, 65, 70];
+
+function DehumidifierCard({ house, t, d }: { house: House; t: T; d: NonNullable<Data["dehumidifier"]> }) {
+  const busy = house.applianceBusy.has("dehumidifier");
+  const status = busy
+    ? "보내는 중..."
+    : !d.available
+      ? "응답 없음"
+      : [
+          d.on ? "켜짐" : "꺼짐",
+          d.humidity !== null ? `습도 ${d.humidity}%` : null,
+          d.on && d.target !== null ? `목표 ${d.target}%` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+  const warnings = [
+    d.tankFull ? "물통이 가득 찼어요. 비워 주세요" : null,
+    d.filter === "wash" ? "필터를 씻어 주세요" : d.filter === "replace" ? "필터를 바꿔 주세요" : null,
+  ].filter(Boolean);
+  const targets = d.target !== null && !TARGETS.includes(d.target) ? [...TARGETS, d.target].sort((a, b) => a - b) : TARGETS;
+
+  return (
+    <Card t={t} icon={<Droplets className={iconClass} aria-hidden="true" strokeWidth={1.8} />} title="제습기" status={status} active={d.on}>
+      {warnings.map((w) => (
+        <p key={w} className={`text-[13px] ${t.warn}`}>
+          {w}
+        </p>
+      ))}
+      <div className="flex items-center justify-between gap-3">
+        <span className={`text-sm ${t.sub}`}>전원</span>
+        <button
+          role="switch"
+          aria-checked={d.on}
+          aria-label="제습기 전원"
+          onClick={() => house.act("dehumidifier", { action: d.on ? "off" : "on" })}
+          disabled={busy || !d.available}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${d.on ? t.switchOn : t.switchOff}`}
+        >
+          <span className={`absolute top-[3px] h-[26px] w-[26px] rounded-full bg-white shadow-sm transition-all ${d.on ? "left-[27px]" : "left-[3px]"}`} />
+        </button>
+      </div>
+      {d.on && d.available && (
+        <>
+          {d.modes.length > 0 && (
+            <label className="flex items-center justify-between gap-3">
+              <span className={`text-sm ${t.sub}`}>운전 모드</span>
+              <select
+                value={d.mode ?? ""}
+                disabled={busy}
+                onChange={(e) => house.act("dehumidifier", { action: "mode", value: e.currentTarget.value })}
+                className={`h-11 min-w-0 flex-1 rounded-[10px] px-3 text-sm ${t.secondary}`}
+              >
+                {d.mode === null && <option value="">선택</option>}
+                {d.modes.map((m) => (
+                  <option key={m} value={m}>
+                    {DEHUMIDIFIER_MODE[m] ?? m}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {d.target !== null && (
+            <label className="flex items-center justify-between gap-3">
+              <span className={`text-sm ${t.sub}`}>목표 습도</span>
+              <select
+                value={d.target}
+                disabled={busy}
+                onChange={(e) => house.act("dehumidifier", { action: "target", value: Number(e.currentTarget.value) })}
+                className={`h-11 min-w-0 flex-1 rounded-[10px] px-3 text-sm ${t.secondary}`}
+              >
+                {targets.map((v) => (
+                  <option key={v} value={v} disabled={!TARGETS.includes(v)}>
+                    {v}%
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 

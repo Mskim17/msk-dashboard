@@ -54,6 +54,19 @@ export interface Appliances {
     totalPages: number | null;
   } | null;
   speaker: { state: string; title: string | null } | null;
+  /** 삼성 제습기. 예전 집 서버는 보내지 않는다 */
+  dehumidifier?: {
+    available: boolean;
+    on: boolean;
+    humidity: number | null;
+    target: number | null;
+    mode: string | null;
+    modes: string[];
+    tankFull: boolean;
+    /** normal · wash · replace */
+    filter: string | null;
+    powerW: number | null;
+  } | null;
   /** 예상 전기 사용량(켜진 시간 × 소비전력, 실제 계량 아님). 예전 집 서버는 보내지 않는다 */
   energy?: {
     powerW: number | null;
@@ -67,11 +80,13 @@ export interface Appliances {
   } | null;
 }
 
-export type ApplianceThing = "vacuum" | "projector" | "speaker";
+export type ApplianceThing = "vacuum" | "projector" | "speaker" | "dehumidifier";
 export type ApplianceAction =
   | { action: "start" | "pause" | "dock" | "locate" }
   | { action: "on" | "off" }
   | { action: "volume"; value: number }
   | { action: "mute"; value: boolean }
   | { action: "source"; value: string }
-  | { action: "say"; value: string };
+  | { action: "say"; value: string }
+  | { action: "target"; value: number }
+  | { action: "mode"; value: string };

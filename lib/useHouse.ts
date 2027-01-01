@@ -13,7 +13,7 @@ import {
 } from "@/lib/types";
 
 const POLL_MS = 10_000;
-const APPLIANCE_NAME: Record<ApplianceThing, string> = { vacuum: "로봇청소기", projector: "빔프로젝터", speaker: "구글 홈 미니" };
+const APPLIANCE_NAME: Record<ApplianceThing, string> = { vacuum: "로봇청소기", projector: "빔프로젝터", speaker: "구글 홈 미니", dehumidifier: "제습기" };
 
 export function useHouse() {
   const router = useRouter();
