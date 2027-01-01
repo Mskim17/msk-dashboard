@@ -62,6 +62,8 @@ export interface Appliances {
     todayCost: number | null;
     monthCost: number | null;
     price: number | null;
+    /** 지난달들(최근 달이 먼저). 이번 달은 monthKwh · monthCost */
+    months?: { month: string; kwh: number; cost: number | null }[];
   } | null;
 }
 

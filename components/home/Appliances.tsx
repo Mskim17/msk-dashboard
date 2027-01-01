@@ -20,6 +20,7 @@ const THEMES = {
     switchOff: "bg-[#C9CFD9]",
     iconOn: "text-[#2D5BD8]",
     iconOff: "text-[#8A919E]",
+    divider: "border-[#E6E9EE]",
   },
   desktop: {
     card: "rounded-[18px] border border-[#E3DED4] bg-white p-[22px]",
@@ -33,6 +34,7 @@ const THEMES = {
     switchOff: "bg-[#D9D4CA]",
     iconOn: "text-[#2F3B52]",
     iconOff: "text-[#8A847A]",
+    divider: "border-[#EDE9E1]",
   },
 } as const;
 
@@ -292,6 +294,13 @@ function PrinterCard({ t, p }: { t: T; p: NonNullable<Data["printer"]> }) {
 const kwh = (v: number | null) => (v === null ? "--" : `${v < 10 ? v.toFixed(2) : v.toFixed(1)} kWh`);
 const won = (v: number | null) => (v === null ? "--" : `약 ${Math.round(v).toLocaleString("ko-KR")}원`);
 
+/** "2026-12" → "12월", 올해가 아니면 "2025년 12월" */
+function monthLabel(m: string) {
+  const [y, mo] = m.split("-").map(Number);
+  const thisYear = Number(new Date().toLocaleString("en-CA", { timeZone: "Asia/Seoul", year: "numeric" }));
+  return y === thisYear ? `${mo}월` : `${y}년 ${mo}월`;
+}
+
 /** 예상 전기 사용량: 켜진 기기 × 소비전력을 쌓은 추정치(실제 계량 아님) */
 function EnergyCard({ t, e }: { t: T; e: NonNullable<Data["energy"]> }) {
   const w = e.powerW ?? 0;
@@ -312,6 +321,20 @@ function EnergyCard({ t, e }: { t: T; e: NonNullable<Data["energy"]> }) {
           </div>
         ))}
       </div>
+      {e.months && e.months.length > 0 && (
+        <div className={`flex flex-col gap-1 border-t pt-2.5 ${t.divider}`}>
+          <span className={`text-xs ${t.sub}`}>지난달</span>
+          {e.months.slice(0, 6).map((m) => (
+            <div key={m.month} className="flex items-baseline justify-between text-sm">
+              <span>{monthLabel(m.month)}</span>
+              <span>
+                <span className="font-medium">{won(m.cost)}</span>
+                <span className={`ml-2 text-[13px] ${t.sub}`}>{kwh(m.kwh)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       <p className={`text-xs ${t.sub}`}>
         켜진 시간 × 소비전력으로 낸 추정치{e.price ? ` · 단가 ${Math.round(e.price)}원/kWh` : ""}
       </p>
