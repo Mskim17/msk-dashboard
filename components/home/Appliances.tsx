@@ -1,7 +1,7 @@
 "use client";
-// Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 프린터 · 구글 홈 미니). 휴대폰 · PC가 같이 쓰고 색만 다르다.
+// Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 프린터 · 구글 홈 미니 · 예상 전기 사용량). 휴대폰 · PC가 같이 쓰고 색만 다르다.
 import { useState } from "react";
-import { Bot, Printer, Projector, Speaker, Volume2, VolumeX } from "lucide-react";
+import { Bot, Printer, Projector, Speaker, Volume2, VolumeX, Zap } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Appliances as Data } from "@/lib/types";
 
@@ -74,6 +74,7 @@ export function ApplianceCards({ house, theme, className }: { house: House; them
       {appliances.projector && <ProjectorCard house={house} t={t} p={appliances.projector} />}
       {appliances.printer && <PrinterCard t={t} p={appliances.printer} />}
       {appliances.speaker && <SpeakerCard house={house} t={t} s={appliances.speaker} />}
+      {appliances.energy && <EnergyCard t={t} e={appliances.energy} />}
     </div>
   );
 }
@@ -284,6 +285,36 @@ function PrinterCard({ t, p }: { t: T; p: NonNullable<Data["printer"]> }) {
       active={p.state === "printing"}
     >
       <p className={`text-[13px] ${warnings.length ? t.warn : t.sub}`}>{warnings.length ? warnings.join(" · ") : "잉크 · 용지 이상 없음"}</p>
+    </Card>
+  );
+}
+
+const kwh = (v: number | null) => (v === null ? "--" : `${v < 10 ? v.toFixed(2) : v.toFixed(1)} kWh`);
+const won = (v: number | null) => (v === null ? "--" : `약 ${Math.round(v).toLocaleString("ko-KR")}원`);
+
+/** 예상 전기 사용량: 켜진 기기 × 소비전력을 쌓은 추정치(실제 계량 아님) */
+function EnergyCard({ t, e }: { t: T; e: NonNullable<Data["energy"]> }) {
+  const w = e.powerW ?? 0;
+  return (
+    <Card
+      t={t}
+      icon={<Zap className={iconClass} aria-hidden="true" strokeWidth={1.8} />}
+      title="전기 사용량 (추정)"
+      status={w > 0 ? `지금 ${Math.round(w)}W 쓰는 중` : "지금 켜진 기기 없음"}
+      active={w > 0}
+    >
+      <div className="grid grid-cols-2 gap-2">
+        {([["오늘", e.todayKwh, e.todayCost], ["이번 달", e.monthKwh, e.monthCost]] as const).map(([label, k, c]) => (
+          <div key={label} className="flex flex-col gap-0.5">
+            <span className={`text-xs ${t.sub}`}>{label}</span>
+            <span className="text-lg font-bold leading-tight">{won(c)}</span>
+            <span className={`text-[13px] ${t.sub}`}>{kwh(k)}</span>
+          </div>
+        ))}
+      </div>
+      <p className={`text-xs ${t.sub}`}>
+        켜진 시간 × 소비전력으로 낸 추정치{e.price ? ` · 단가 ${Math.round(e.price)}원/kWh` : ""}
+      </p>
     </Card>
   );
 }

@@ -54,6 +54,15 @@ export interface Appliances {
     totalPages: number | null;
   } | null;
   speaker: { state: string; title: string | null } | null;
+  /** 예상 전기 사용량(켜진 시간 × 소비전력, 실제 계량 아님). 예전 집 서버는 보내지 않는다 */
+  energy?: {
+    powerW: number | null;
+    todayKwh: number | null;
+    monthKwh: number | null;
+    todayCost: number | null;
+    monthCost: number | null;
+    price: number | null;
+  } | null;
 }
 
 export type ApplianceThing = "vacuum" | "projector" | "speaker";
