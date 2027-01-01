@@ -9,6 +9,8 @@ export interface SensorData {
     rain: string | null;
     /** 기상청 자외선 지수: 지금 값, 오늘(18시 뒤엔 내일) 최고. 예전 집 서버나 키가 없으면 없다 */
     uv?: { now: number | null; max: number | null; day: string } | null;
+    /** 기상청 강수 형태: rain · sleet · snow · null(안 옴). 예전 집 서버나 키가 없으면 없다 */
+    precip?: string | null;
   };
   /** alarm: 에어코리아 미세먼지 주의보/경보("없음" · "PM2.5 주의보" …). 측정소 설정이 없거나 예전 집 서버면 없다 */
   air: { aqi: string | null; pm25: string | null; pm10: string | null; alarm?: string | null };

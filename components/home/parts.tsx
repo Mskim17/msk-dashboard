@@ -1,7 +1,7 @@
 "use client";
 // 휴대폰 · PC 화면이 같이 쓰는 작은 조각
 import { useEffect, useState } from "react";
-import { Lightbulb, Plug } from "lucide-react";
+import { Cloud, CloudFog, CloudHail, CloudLightning, CloudRain, CloudSnow, Lightbulb, Moon, Plug, Sun } from "lucide-react";
 import type { Device } from "@/lib/types";
 
 /** 30초마다 바뀌는 현재 시각(켜진 시간 표시용) */
@@ -60,4 +60,29 @@ export function BrightnessSlider({
 
 export function sortDevices(devices: Device[]) {
   return [...devices].sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, "ko"));
+}
+
+/** 날씨 그림(weatherKind 값). 맑은 밤(18~6시)은 달 */
+export function WeatherIcon({ kind, className }: { kind: string | null; className?: string }) {
+  const hour = Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul", hour: "numeric", hourCycle: "h23" }));
+  const night = hour >= 18 || hour < 6;
+  const props = { className, "aria-hidden": true, strokeWidth: 1.8 } as const;
+  switch (kind) {
+    case "clear":
+      return night ? <Moon {...props} /> : <Sun {...props} />;
+    case "rain":
+      return <CloudRain {...props} />;
+    case "sleet":
+      return <CloudHail {...props} />;
+    case "snow":
+      return <CloudSnow {...props} />;
+    case "storm":
+      return <CloudLightning {...props} />;
+    case "fog":
+      return <CloudFog {...props} />;
+    case "clouds":
+      return <Cloud {...props} />;
+    default:
+      return null;
+  }
 }

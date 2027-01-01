@@ -15,8 +15,13 @@ import {
   uvTone,
   activeAirAlarm,
   airAlarmTone,
+  aqiTone,
+  indoorTone,
+  weatherKind,
+  weatherTone,
+  WEATHER_KIND_KOREAN,
 } from "@/lib/recommendation";
-import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
+import { BrightnessSlider, DeviceIcon, sortDevices, useNow, WeatherIcon } from "./parts";
 import { KakaoMap } from "./KakaoMap";
 import { ApplianceCards } from "./Appliances";
 import { PushButton } from "./Push";
@@ -41,7 +46,8 @@ export function Desktop({ house }: { house: House }) {
     sensors.outdoor.temperature,
     sensors.outdoor.humidity,
   );
-  const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
+  const kind = weatherKind(sensors.outdoor.weather, sensors.outdoor.precip);
+  const weather = kind ? WEATHER_KIND_KOREAN[kind] : sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : null;
   const uv = sensors.outdoor.uv;
   const showUv = uv !== undefined && uv !== null && uv.max !== null;
@@ -124,7 +130,7 @@ export function Desktop({ house }: { house: House }) {
         </section>
 
         <section className={`grid gap-4 ${showUv ? "grid-cols-4" : "grid-cols-3"}`}>
-          <Climate title="실내">
+          <Climate title="실내" tone={indoorTone(sensors.indoor.temperature)}>
             <Big value={degrees(sensors.indoor.temperature)} side={percent(sensors.indoor.humidity)} sideClass="text-[22px] font-medium text-[#3A6EA5]" />
             {dehumidifierHumidity !== null && <p className="-mt-2 text-xs text-[#8A857C]">제습기 센서 습도 {dehumidifierHumidity}%</p>}
             <p
@@ -135,14 +141,14 @@ export function Desktop({ house }: { house: House }) {
               {rec.reason}
             </p>
           </Climate>
-          <Climate title={`바깥${weather ? ` · ${weather}` : ""}`}>
+          <Climate title={`바깥${weather ? ` · ${weather}` : ""}`} tone={weatherTone(kind)} icon={<WeatherIcon kind={kind} className="h-8 w-8" />}>
             <Big value={degrees(sensors.outdoor.temperature)} side={`체감 ${degrees(sensors.outdoor.feelTemperature)}`} />
             <p className="text-sm text-[#5F5A52]">
               습도 {percent(sensors.outdoor.humidity)} · 바람 {sensors.outdoor.windSpeed?.replace(" ", "") ?? "--"} · 강수{" "}
               {sensors.outdoor.rain ?? "0"}
             </p>
           </Climate>
-          <Climate title={`공기${aqi ? ` · ${aqi}` : ""}${airAlarm ? ` · ${airAlarm}` : ""}`} tone={airAlarmTone(sensors.air.alarm)}>
+          <Climate title={`공기${aqi ? ` · ${aqi}` : ""}${airAlarm ? ` · ${airAlarm}` : ""}`} tone={airAlarmTone(sensors.air.alarm) ?? aqiTone(sensors.air.aqi)}>
             <Big value={pm(sensors.air.pm25)} side="PM2.5 μg/m³" />
             <p className="text-sm text-[#5F5A52]">
               PM10 {pm(sensors.air.pm10)} · {vent.label}
@@ -220,15 +226,20 @@ function DeviceTile({
   );
 }
 
-function Climate({ title, children, tone = null }: {
+function Climate({ title, children, tone = null, icon = null }: {
   title: string;
   children: React.ReactNode;
+  /** 제목 오른쪽 그림(날씨) */
+  icon?: React.ReactNode;
   /** 카드 전체 색(자외선 높음 이상) */
   tone?: { card: string; text: string; sub: string } | null;
 }) {
   return (
     <div className={`flex flex-col gap-3 rounded-[18px] border p-[22px] ${tone ? `${tone.card} ${tone.text}` : "border-[#E3DED4] bg-white"}`}>
-      <h2 className={`text-sm font-semibold ${tone ? tone.sub : "text-[#5F5A52]"}`}>{title}</h2>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className={`text-sm font-semibold ${tone ? tone.sub : "text-[#5F5A52]"}`}>{title}</h2>
+        {icon && <span className={`-mt-1 shrink-0 ${tone ? tone.sub : "text-[#8A857C]"}`}>{icon}</span>}
+      </div>
       {children}
     </div>
   );

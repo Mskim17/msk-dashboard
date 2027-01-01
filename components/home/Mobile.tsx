@@ -4,13 +4,12 @@ import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import { ServerLamp } from "./StatusLamp";
-import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent, uvLevel, uvTone, activeAirAlarm, airAlarmTone } from "@/lib/recommendation";
-import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
+import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent, uvLevel, uvTone, activeAirAlarm, airAlarmTone, aqiTone, indoorTone, weatherKind, weatherTone, WEATHER_KIND_KOREAN } from "@/lib/recommendation";
+import { BrightnessSlider, DeviceIcon, sortDevices, useNow, WeatherIcon } from "./parts";
 import { ApplianceCards } from "./Appliances";
 import { PushButton } from "./Push";
 
 /** 실내가 추우면 켜자고 권하는 기기 */
-const HEATER = "코타츠";
 
 export function Mobile({ house }: { house: House }) {
   const { sensors, online, devices, gateway, busy, error, operate, logout, appliances } = house;
@@ -18,10 +17,9 @@ export function Mobile({ house }: { house: House }) {
   const airAlarm = activeAirAlarm(sensors.air.alarm);
   const now = useNow();
   const list = sortDevices(devices ?? []);
-  const heater = list.find((d) => d.name === HEATER);
   const rec = getApplianceRecommendation(sensors.indoor.temperature, sensors.indoor.humidity, sensors.outdoor.humidity);
-  const needsHeat = rec.action.includes("난방");
-  const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
+  const kind = weatherKind(sensors.outdoor.weather, sensors.outdoor.precip);
+  const weather = kind ? WEATHER_KIND_KOREAN[kind] : sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : "--";
   const uv = sensors.outdoor.uv;
   const time = sensors.updatedAt?.split(". ").pop()?.replace(/:\d\d$/, "");
@@ -55,17 +53,20 @@ export function Mobile({ house }: { house: House }) {
           sub={`습도 ${percent(sensors.indoor.humidity)}`}
           subClass="text-[#2D5BD8]"
           note={dehumidifierHumidity !== null ? `제습기 센서 ${dehumidifierHumidity}%` : null}
+          tone={indoorTone(sensors.indoor.temperature)}
         />
         <Stat
           label={`바깥${weather ? ` · ${weather}` : ""}`}
           value={degrees(sensors.outdoor.temperature)}
           sub={`체감 ${degrees(sensors.outdoor.feelTemperature)} · 습도 ${percent(sensors.outdoor.humidity)}`}
+          tone={weatherTone(kind)}
+          icon={<WeatherIcon kind={kind} className="h-7 w-7" />}
         />
         <Stat
           label={airAlarm ? `미세먼지 · ${airAlarm}` : "미세먼지"}
           value={aqi}
           sub={`PM2.5 ${sensors.air.pm25 ? parseFloat(sensors.air.pm25).toFixed(1) : "--"}`}
-          tone={airAlarmTone(sensors.air.alarm)}
+          tone={airAlarmTone(sensors.air.alarm) ?? aqiTone(sensors.air.aqi)}
         />
         {uv && uv.max !== null && (
           <Stat
@@ -77,29 +78,15 @@ export function Mobile({ house }: { house: House }) {
         )}
       </div>
 
-      {needsHeat && heater && !heater.on ? (
-        <div className="flex items-center gap-3 rounded-[14px] bg-[#FFE9DC] px-3.5 py-3 text-sm text-[#8A3B12]">
-          <p className="flex-1">
-            실내가 {degrees(sensors.indoor.temperature)}C예요. {HEATER}를 켤까요?
-          </p>
-          <button
-            onClick={() => operate(heater, { on: true })}
-            disabled={busy.has(heater.id) || !heater.reachable}
-            className="h-11 shrink-0 rounded-[10px] bg-[#8A3B12] px-4 font-medium text-white disabled:opacity-50"
-          >
-            켜기
-          </button>
-        </div>
-      ) : (
-        sensors.indoor.temperature && (
-          <p
-            className={`rounded-[14px] px-3.5 py-3 text-sm ${
-              rec.action.includes("쾌적") ? "bg-[#E4F0E2] text-[#2F5A2A]" : "bg-[#FFE9DC] text-[#8A3B12]"
-            }`}
-          >
-            {rec.reason}
-          </p>
-        )
+      {/* 추울 때(난방 추천)는 실내 카드가 파랗게 바뀌니 문장은 뺀다 */}
+      {sensors.indoor.temperature && !rec.action.includes("난방") && (
+        <p
+          className={`rounded-[14px] px-3.5 py-3 text-sm ${
+            rec.action.includes("쾌적") ? "bg-[#E4F0E2] text-[#2F5A2A]" : "bg-[#FFE9DC] text-[#8A3B12]"
+          }`}
+        >
+          {rec.reason}
+        </p>
       )}
 
       <h2 className="mt-1 text-[15px] font-bold">기기</h2>
@@ -130,19 +117,22 @@ export function Mobile({ house }: { house: House }) {
   );
 }
 
-function Stat({ label, value, sub, subClass = "text-[#586070]", tone = null, note = null }: {
+function Stat({ label, value, sub, subClass = "text-[#586070]", tone = null, note = null, icon = null }: {
   label: string;
   value: string;
   sub: string;
   subClass?: string;
+  /** 오른쪽 위 그림(날씨) */
+  icon?: React.ReactNode;
   /** 맨 아래 작은 글씨 한 줄 */
   note?: string | null;
   /** 카드 전체 색(자외선 높음 이상) */
   tone?: { card: string; text: string; sub: string } | null;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-0.5 rounded-2xl p-3.5 ${tone ? `${tone.card} ${tone.text}` : "bg-white"}`}>
-      <span className={`truncate text-xs ${tone ? tone.sub : "text-[#586070]"}`}>{label}</span>
+    <div className={`relative flex min-w-0 flex-col gap-0.5 rounded-2xl border p-3.5 ${tone ? `${tone.card} ${tone.text}` : "border-white bg-white"}`}>
+      {icon && <span className={`absolute top-3 right-3 ${tone ? tone.sub : "text-[#8A919E]"}`}>{icon}</span>}
+      <span className={`truncate text-xs ${tone ? tone.sub : "text-[#586070]"} ${icon ? "pr-8" : ""}`}>{label}</span>
       <span className="text-[26px] font-bold leading-tight">{value}</span>
       <span className={`truncate text-[13px] ${tone ? tone.sub : subClass}`}>{sub}</span>
       {note && <span className={`truncate text-[11px] ${tone ? tone.sub : "text-[#8A919E]"}`}>{note}</span>}
