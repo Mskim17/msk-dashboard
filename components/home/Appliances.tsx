@@ -394,7 +394,7 @@ function monthLabel(m: string) {
   return y === thisYear ? `${mo}월` : `${y}년 ${mo}월`;
 }
 
-/** 예상 전기 사용량: 켜진 기기 × 소비전력을 쌓은 추정치(실제 계량 아님) */
+/** 예상 전기 사용량: 켜진 기기 × 소비전력을 쌓은 추정치(제습기만 실제 측정 전력) */
 function EnergyCard({ t, e }: { t: T; e: NonNullable<Data["energy"]> }) {
   const w = e.powerW ?? 0;
   return (
@@ -429,7 +429,7 @@ function EnergyCard({ t, e }: { t: T; e: NonNullable<Data["energy"]> }) {
         </div>
       )}
       <p className={`text-xs ${t.sub}`}>
-        켜진 시간 × 소비전력으로 낸 추정치{e.price ? ` · 단가 ${Math.round(e.price)}원/kWh` : ""}
+        켜진 시간 × 소비전력으로 낸 추정치(제습기는 실측){e.price ? ` · 단가 ${Math.round(e.price)}원/kWh` : ""}
       </p>
     </Card>
   );
