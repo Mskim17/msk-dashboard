@@ -11,7 +11,8 @@ import {
   getVentilation,
   onFor,
   percent,
-  uvText,
+  uvLevel,
+  uvTone,
 } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { KakaoMap } from "./KakaoMap";
@@ -40,6 +41,8 @@ export function Desktop({ house }: { house: House }) {
   );
   const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : null;
+  const uv = sensors.outdoor.uv;
+  const showUv = uv !== undefined && uv !== null && uv.max !== null;
   const pm = (v: string | null) => (v ? parseFloat(v).toFixed(1) : "--");
 
   return (
@@ -116,7 +119,7 @@ export function Desktop({ house }: { house: House }) {
           <ApplianceCards house={house} theme="desktop" className="grid grid-cols-2 items-start gap-4 lg:grid-cols-4" />
         </section>
 
-        <section className="grid grid-cols-3 gap-4">
+        <section className={`grid gap-4 ${showUv ? "grid-cols-4" : "grid-cols-3"}`}>
           <Climate title="실내">
             <Big value={degrees(sensors.indoor.temperature)} side={percent(sensors.indoor.humidity)} sideClass="text-[22px] font-medium text-[#3A6EA5]" />
             <p
@@ -133,7 +136,6 @@ export function Desktop({ house }: { house: House }) {
               습도 {percent(sensors.outdoor.humidity)} · 바람 {sensors.outdoor.windSpeed?.replace(" ", "") ?? "--"} · 강수{" "}
               {sensors.outdoor.rain ?? "0"}
             </p>
-            {uvText(sensors.outdoor.uv) && <p className="text-sm text-[#5F5A52]">{uvText(sensors.outdoor.uv)}</p>}
           </Climate>
           <Climate title={`공기${aqi ? ` · ${aqi}` : ""}`}>
             <Big value={pm(sensors.air.pm25)} side="PM2.5 μg/m³" />
@@ -141,6 +143,14 @@ export function Desktop({ house }: { house: House }) {
               PM10 {pm(sensors.air.pm10)} · {vent.label}
             </p>
           </Climate>
+          {showUv && uv.max !== null && (
+            <Climate title={`자외선 · ${uv.day}`} tone={uvTone(uv.max)}>
+              <Big value={uvLevel(uv.max)} side={`최고 ${uv.max}`} sideClass={`text-base ${uvTone(uv.max)?.sub ?? "text-[#5F5A52]"}`} />
+              <p className={`text-sm ${uvTone(uv.max)?.sub ?? "text-[#5F5A52]"}`}>
+                {uv.now !== null ? `지금 ${uv.now}` : "기상청 예보"}
+              </p>
+            </Climate>
+          )}
         </section>
 
         <KakaoMap className="h-[260px] w-full overflow-hidden rounded-[18px] border border-[#E3DED4] bg-[#E9E5DC]" />
@@ -205,10 +215,15 @@ function DeviceTile({
   );
 }
 
-function Climate({ title, children }: { title: string; children: React.ReactNode }) {
+function Climate({ title, children, tone = null }: {
+  title: string;
+  children: React.ReactNode;
+  /** 카드 전체 색(자외선 높음 이상) */
+  tone?: { card: string; text: string; sub: string } | null;
+}) {
   return (
-    <div className="flex flex-col gap-3 rounded-[18px] border border-[#E3DED4] bg-white p-[22px]">
-      <h2 className="text-sm font-semibold text-[#5F5A52]">{title}</h2>
+    <div className={`flex flex-col gap-3 rounded-[18px] border p-[22px] ${tone ? `${tone.card} ${tone.text}` : "border-[#E3DED4] bg-white"}`}>
+      <h2 className={`text-sm font-semibold ${tone ? tone.sub : "text-[#5F5A52]"}`}>{title}</h2>
       {children}
     </div>
   );

@@ -126,10 +126,12 @@ export function uvLevel(v: number) {
   return v >= 11 ? "위험" : v >= 8 ? "매우높음" : v >= 6 ? "높음" : v >= 3 ? "보통" : "낮음";
 }
 
-/** 자외선 한 줄: "자외선 오늘 최고 5 · 보통". 값이 없으면 null */
-export function uvText(uv: { max: number | null; day: string } | null | undefined, short = false) {
-  if (!uv || uv.max === null) return null;
-  return short ? `자외선 ${uvLevel(uv.max)}` : `자외선 ${uv.day} 최고 ${uv.max} · ${uvLevel(uv.max)}`;
+/** 자외선 카드 색: 높음 연한 적색, 매우높음 적색, 위험 진한 적색. 낮음 · 보통은 기본(null) */
+export function uvTone(v: number | null) {
+  if (v === null || v < 6) return null;
+  if (v >= 11) return { card: "bg-[#A3211A] border-[#A3211A]", text: "text-white", sub: "text-[#FBE4E1]" };
+  if (v >= 8) return { card: "bg-[#EE8177] border-[#EE8177]", text: "text-[#4A0C08]", sub: "text-[#5E1610]" };
+  return { card: "bg-[#FCE2DF] border-[#F6C9C4]", text: "text-[#7A1C14]", sub: "text-[#8E3B33]" };
 }
 
 /** "54.00 %" → "54%" */

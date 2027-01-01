@@ -4,7 +4,7 @@ import { LogOut } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Device } from "@/lib/types";
 import { ServerLamp } from "./StatusLamp";
-import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent, uvText } from "@/lib/recommendation";
+import { AQI_KOREAN, WEATHER_KOREAN, degrees, getApplianceRecommendation, onFor, percent, uvLevel, uvTone } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { ApplianceCards } from "./Appliances";
 import { PushButton } from "./Push";
@@ -21,6 +21,7 @@ export function Mobile({ house }: { house: House }) {
   const needsHeat = rec.action.includes("난방");
   const weather = sensors.outdoor.weather ? (WEATHER_KOREAN[sensors.outdoor.weather] ?? sensors.outdoor.weather) : null;
   const aqi = sensors.air.aqi ? (AQI_KOREAN[sensors.air.aqi] ?? sensors.air.aqi) : "--";
+  const uv = sensors.outdoor.uv;
   const time = sensors.updatedAt?.split(". ").pop()?.replace(/:\d\d$/, "");
 
   return (
@@ -45,15 +46,22 @@ export function Mobile({ house }: { house: House }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5">
         <Stat label="실내" value={degrees(sensors.indoor.temperature)} sub={`습도 ${percent(sensors.indoor.humidity)}`} subClass="text-[#2D5BD8]" />
         <Stat
           label={`바깥${weather ? ` · ${weather}` : ""}`}
           value={degrees(sensors.outdoor.temperature)}
-          sub={`체감 ${degrees(sensors.outdoor.feelTemperature)}`}
-          extra={[`습도 ${percent(sensors.outdoor.humidity)}`, uvText(sensors.outdoor.uv, true)]}
+          sub={`체감 ${degrees(sensors.outdoor.feelTemperature)} · 습도 ${percent(sensors.outdoor.humidity)}`}
         />
         <Stat label="미세먼지" value={aqi} sub={`PM2.5 ${sensors.air.pm25 ? parseFloat(sensors.air.pm25).toFixed(1) : "--"}`} />
+        {uv && uv.max !== null && (
+          <Stat
+            label={`자외선 · ${uv.day}`}
+            value={uvLevel(uv.max)}
+            sub={`최고 ${uv.max}${uv.now !== null ? ` · 지금 ${uv.now}` : ""}`}
+            tone={uvTone(uv.max)}
+          />
+        )}
       </div>
 
       {needsHeat && heater && !heater.on ? (
@@ -109,17 +117,19 @@ export function Mobile({ house }: { house: House }) {
   );
 }
 
-function Stat({ label, value, sub, subClass = "text-[#586070]", extra = [] }: { label: string; value: string; sub: string; subClass?: string; extra?: (string | null)[] }) {
+function Stat({ label, value, sub, subClass = "text-[#586070]", tone = null }: {
+  label: string;
+  value: string;
+  sub: string;
+  subClass?: string;
+  /** 카드 전체 색(자외선 높음 이상) */
+  tone?: { card: string; text: string; sub: string } | null;
+}) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-white p-3.5">
-      <span className="truncate text-xs text-[#586070]">{label}</span>
+    <div className={`flex min-w-0 flex-col gap-0.5 rounded-2xl p-3.5 ${tone ? `${tone.card} ${tone.text}` : "bg-white"}`}>
+      <span className={`truncate text-xs ${tone ? tone.sub : "text-[#586070]"}`}>{label}</span>
       <span className="text-[26px] font-bold leading-tight">{value}</span>
-      <span className={`truncate text-[13px] ${subClass}`}>{sub}</span>
-      {extra.filter(Boolean).map((line) => (
-        <span key={line} className="truncate text-[13px] text-[#586070]">
-          {line}
-        </span>
-      ))}
+      <span className={`truncate text-[13px] ${tone ? tone.sub : subClass}`}>{sub}</span>
     </div>
   );
 }
