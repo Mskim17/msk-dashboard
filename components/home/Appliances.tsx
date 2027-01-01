@@ -292,6 +292,7 @@ function DehumidifierCard({ house, t, d }: { house: House; t: T; d: NonNullable<
           d.on ? "켜짐" : "꺼짐",
           d.humidity !== null ? `습도 ${d.humidity}%` : null,
           d.on && d.target !== null ? `목표 ${d.target}%` : null,
+          d.on && d.powerW !== null ? `${Math.round(d.powerW)}W` : null,
         ]
           .filter(Boolean)
           .join(" · ");
