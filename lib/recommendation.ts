@@ -145,14 +145,14 @@ export function indoorTone(v: string | null): Tone | null {
   return null;
 }
 
-/** 미세먼지 등급 색(에어코리아 관례): 좋음 파랑 · 보통 초록 · 나쁨 주황 · 매우 나쁨 빨강 */
+/** 미세먼지 등급 색: 좋음 파랑 · 보통 흰색 · 나쁨 주황 · 매우 나쁨 빨강 */
 export function aqiTone(aqi: string | null): Tone | null {
   switch (aqi) {
     case "Good":
       return { card: "bg-[#E3EEFB] border-[#C9DCF5]", text: "text-[#15305C]", sub: "text-[#3A5A8C]" };
     case "Fair":
     case "Moderate":
-      return { card: "bg-[#E4F2E4] border-[#C8E3C8]", text: "text-[#1F4D1F]", sub: "text-[#2F6B2F]" };
+      return null; // 보통: 흰색
     case "Poor":
       return { card: "bg-[#FDEBD6] border-[#F6D3AC]", text: "text-[#6B3708]", sub: "text-[#8A4B0F]" };
     case "Very Poor":
@@ -200,11 +200,12 @@ export const WEATHER_KIND_KOREAN: Record<string, string> = {
   fog: "안개",
 };
 
-/** 바깥 카드 색: 비 · 비/눈 회청색, 눈 하늘색 */
+/** 바깥 카드 색: 맑음 초록 · 흐림 · 안개 회색 · 비(비/눈 · 뇌우) 파랑 · 눈 흰색 */
 export function weatherTone(kind: string | null): Tone | null {
-  if (kind === "rain" || kind === "sleet" || kind === "storm") return { card: "bg-[#E2E8F0] border-[#CBD5E1]", text: "text-[#1E293B]", sub: "text-[#475569]" };
-  if (kind === "snow") return { card: "bg-[#EEF6FF] border-[#D6E8FB]", text: "text-[#0F2A4A]", sub: "text-[#3B5B80]" };
-  return null;
+  if (kind === "clear") return { card: "bg-[#E4F2E4] border-[#C8E3C8]", text: "text-[#1F4D1F]", sub: "text-[#2F6B2F]" };
+  if (kind === "clouds" || kind === "fog") return { card: "bg-[#E5E7EB] border-[#D1D5DB]", text: "text-[#1F2937]", sub: "text-[#4B5563]" };
+  if (kind === "rain" || kind === "sleet" || kind === "storm") return { card: "bg-[#DCEAFB] border-[#BFD7F5]", text: "text-[#12315A]", sub: "text-[#35598A]" };
+  return null; // 눈 · 모름: 흰색
 }
 
 /** 발령 중인 미세먼지 주의보/경보. 없으면 null */
