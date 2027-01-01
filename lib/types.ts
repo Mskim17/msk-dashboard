@@ -93,5 +93,6 @@ export type ApplianceAction =
   | { action: "mute"; value: boolean }
   | { action: "source"; value: string }
   | { action: "say"; value: string }
+  | { action: "briefing" }
   | { action: "target"; value: number }
   | { action: "mode"; value: string };

@@ -1,7 +1,7 @@
 "use client";
 // Home Assistant에 붙은 가전 카드(로봇청소기 · 빔프로젝터 · 제습기 · 프린터 · 구글 홈 미니 · 예상 전기 사용량). 휴대폰 · PC가 같이 쓰고 색만 다르다.
 import { useState } from "react";
-import { Bot, Droplets, Printer, Projector, Speaker, Volume2, VolumeX, Zap } from "lucide-react";
+import { Bot, Droplets, Newspaper, Printer, Projector, Speaker, Volume2, VolumeX, Zap } from "lucide-react";
 import type { House } from "@/lib/useHouse";
 import type { Appliances as Data } from "@/lib/types";
 
@@ -476,6 +476,15 @@ function SpeakerCard({ house, t, s }: { house: House; t: T; s: NonNullable<Data[
           말하기
         </button>
       </form>
+      <button
+        type="button"
+        onClick={() => house.act("speaker", { action: "briefing" })}
+        disabled={busy || offline}
+        className={`mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-sm font-medium transition-colors disabled:opacity-50 ${t.secondary}`}
+      >
+        <Newspaper className="size-4" aria-hidden="true" strokeWidth={1.8} />
+        아침 브리핑 듣기
+      </button>
     </Card>
   );
 }
