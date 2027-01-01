@@ -7,6 +7,8 @@ export interface SensorData {
     humidity: string | null;
     windSpeed: string | null;
     rain: string | null;
+    /** 기상청 자외선 지수: 지금 값, 오늘(18시 뒤엔 내일) 최고. 예전 집 서버나 키가 없으면 없다 */
+    uv?: { now: number | null; max: number | null; day: string } | null;
   };
   air: { aqi: string | null; pm25: string | null; pm10: string | null };
   updatedAt: string | null;

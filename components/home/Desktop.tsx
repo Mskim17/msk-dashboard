@@ -11,6 +11,7 @@ import {
   getVentilation,
   onFor,
   percent,
+  uvText,
 } from "@/lib/recommendation";
 import { BrightnessSlider, DeviceIcon, sortDevices, useNow } from "./parts";
 import { KakaoMap } from "./KakaoMap";
@@ -132,6 +133,7 @@ export function Desktop({ house }: { house: House }) {
               습도 {percent(sensors.outdoor.humidity)} · 바람 {sensors.outdoor.windSpeed?.replace(" ", "") ?? "--"} · 강수{" "}
               {sensors.outdoor.rain ?? "0"}
             </p>
+            {uvText(sensors.outdoor.uv) && <p className="text-sm text-[#5F5A52]">{uvText(sensors.outdoor.uv)}</p>}
           </Climate>
           <Climate title={`공기${aqi ? ` · ${aqi}` : ""}`}>
             <Big value={pm(sensors.air.pm25)} side="PM2.5 μg/m³" />

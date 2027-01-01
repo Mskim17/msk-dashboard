@@ -121,6 +121,17 @@ export function degrees(v: string | null) {
   return Number.isNaN(n) ? "--" : `${n.toFixed(1).replace("-", "−")}°`;
 }
 
+/** 자외선 지수 단계(기상청): 0~2 낮음, 3~5 보통, 6~7 높음, 8~10 매우높음, 11 이상 위험 */
+export function uvLevel(v: number) {
+  return v >= 11 ? "위험" : v >= 8 ? "매우높음" : v >= 6 ? "높음" : v >= 3 ? "보통" : "낮음";
+}
+
+/** 자외선 한 줄: "자외선 오늘 최고 5 · 보통". 값이 없으면 null */
+export function uvText(uv: { max: number | null; day: string } | null | undefined, short = false) {
+  if (!uv || uv.max === null) return null;
+  return short ? `자외선 ${uvLevel(uv.max)}` : `자외선 ${uv.day} 최고 ${uv.max} · ${uvLevel(uv.max)}`;
+}
+
 /** "54.00 %" → "54%" */
 export function percent(v: string | null) {
   const n = v ? parseFloat(v) : NaN;
